@@ -1,0 +1,2329 @@
+[
+ {
+  "video_id": "MqC3tudPH6w",
+  "language_code": "en",
+  "is_generated": false,
+  "transcripts": [
+   {
+    "text": "[Music]",
+    "start": 5.915,
+    "duration": 0.405
+   },
+   {
+    "text": "hello everyone thanks for coming in i'll I'll \ntry to make it positive I guess i think it's  ",
+    "start": 6.32,
+    "duration": 4.64
+   },
+   {
+    "text": "optimistic um but let's just dive right into \nit so this is something we've all heard before  ",
+    "start": 10.96,
+    "duration": 7.52
+   },
+   {
+    "text": "you know a PR is opened maybe it's trivial \nmaybe it's not trivial who knows maybe uh  ",
+    "start": 18.48,
+    "duration": 4.72
+   },
+   {
+    "text": "the author proactively said this maybe they \ndidn't maybe you ask why there aren't tests  ",
+    "start": 23.2,
+    "duration": 4.56
+   },
+   {
+    "text": "usually you'll see it this word this can't \nbe tested um often followed by the phrase but  ",
+    "start": 27.76,
+    "duration": 5.84
+   },
+   {
+    "text": "it's okay because I just verified it manually uh \nyou know I've said this before you've said this  ",
+    "start": 33.6,
+    "duration": 6.08
+   },
+   {
+    "text": "before someone in this room uh has probably said \nthis in the past 24 to 48 hours it's it's fine  ",
+    "start": 39.68,
+    "duration": 7.44
+   },
+   {
+    "text": "um and the truth however is usually this can't \nbe tested yet or re or replace yet with easily  ",
+    "start": 47.12,
+    "duration": 10.48
+   },
+   {
+    "text": "um and easily is okay because um sometimes you \ncan make the argument that something is could be  ",
+    "start": 57.6,
+    "duration": 6.16
+   },
+   {
+    "text": "tested but the work involved in testing it is not \nworth it tons of stuff like that exists maybe if  ",
+    "start": 63.76,
+    "duration": 6.56
+   },
+   {
+    "text": "there's a catastrophic bug it's not an issue maybe \nyou're just running this in you know reproducible  ",
+    "start": 70.32,
+    "duration": 4.08
+   },
+   {
+    "text": "environments it's not not a big deal that's all \nfine um there's loads of those situations this  ",
+    "start": 74.4,
+    "duration": 5.68
+   },
+   {
+    "text": "talk is not at all about when to test i'll let you \nmake those value decisions yourself um what I want  ",
+    "start": 80.08,
+    "duration": 6.16
+   },
+   {
+    "text": "to talk about is how things can be tested so my \ngoal with this talk is to really give you a tour  ",
+    "start": 86.24,
+    "duration": 6.4
+   },
+   {
+    "text": "of concepts and strategies that can be applied to \na variety of different situations try to give you  ",
+    "start": 92.64,
+    "duration": 5.04
+   },
+   {
+    "text": "some like pattern matching capability um and how \nyou might be able to you know apply those and I  ",
+    "start": 97.68,
+    "duration": 6.16
+   },
+   {
+    "text": "think it's very similar to I think all of us in \nhere would agree that there's value in learning  ",
+    "start": 103.84,
+    "duration": 5.52
+   },
+   {
+    "text": "many different programming languages even if you \nwork every day with only a single one learning  ",
+    "start": 109.36,
+    "duration": 4.88
+   },
+   {
+    "text": "multiple different languages tends to make you a \nbetter programmer um similarly I think that just  ",
+    "start": 114.24,
+    "duration": 5.52
+   },
+   {
+    "text": "being exposed to different testing challenges even \nif you may not directly hit the examples I show  ",
+    "start": 119.76,
+    "duration": 5.36
+   },
+   {
+    "text": "you I think it'll make everyone a better tester \num and so that's really my goal uh today okay so  ",
+    "start": 125.12,
+    "duration": 8.4
+   },
+   {
+    "text": "you understand the goals of talk why should you \nuh sort of listen to me what's my experience um  ",
+    "start": 133.52,
+    "duration": 4.64
+   },
+   {
+    "text": "I'll go through this relatively quickly um my \nbackground is I started a company called Hashuk  ",
+    "start": 138.16,
+    "duration": 4.08
+   },
+   {
+    "text": "Cororp um we made a bunch of tools i was part of \nall those initial engineering teams so um it's  ",
+    "start": 142.24,
+    "duration": 6
+   },
+   {
+    "text": "either I'm sorry or you're welcome i don't know uh \nif you love them feel free to tell me if you don't  ",
+    "start": 148.24,
+    "duration": 7.2
+   },
+   {
+    "text": "love them then like I didn't do it it was somebody \nelse um uh but yeah I did that for about 12 years  ",
+    "start": 155.44,
+    "duration": 7.28
+   },
+   {
+    "text": "um and and importantly uh I think I was part \nof a lot of the initial testing uh laying out  ",
+    "start": 162.72,
+    "duration": 5.52
+   },
+   {
+    "text": "a lot of the initial testing strategies for this \nsoftware and sort of some of the properties there  ",
+    "start": 168.24,
+    "duration": 4.48
+   },
+   {
+    "text": "they tended to be network systems mostly um there \nwas a large scale in terms of usually nodes or  ",
+    "start": 172.72,
+    "duration": 7.6
+   },
+   {
+    "text": "you know that kind of scale that dimension those \naxes um and there was security sensitivity since  ",
+    "start": 180.32,
+    "duration": 4.88
+   },
+   {
+    "text": "one of the things we made was vault um more \nrecently I left Tashi Cororp at the end of  ",
+    "start": 185.2,
+    "duration": 4.64
+   },
+   {
+    "text": "2023 if someone didn't know that um but more \nrecently uh for the past few years I've been  ",
+    "start": 189.84,
+    "duration": 4.64
+   },
+   {
+    "text": "working on a project called Ghosty which is a \nterminal emulator it's not a company it's just  ",
+    "start": 194.48,
+    "duration": 4.08
+   },
+   {
+    "text": "a passion project it's just for fun um but it \nhas dramatically different properties this is  ",
+    "start": 198.56,
+    "duration": 5.68
+   },
+   {
+    "text": "desktop software it's crossplatform across \nMac OS and Linux um it's has G uh excuse me  ",
+    "start": 204.24,
+    "duration": 6.64
+   },
+   {
+    "text": "GPU rendering in it and uh and I think this is \ninteresting because each of these experiences  ",
+    "start": 210.88,
+    "duration": 6.16
+   },
+   {
+    "text": "has given me these dramatically different testing \nenvironments and I'm someone who loves testing so  ",
+    "start": 217.04,
+    "duration": 5.6
+   },
+   {
+    "text": "I wanted to figure this out um and uh I want to \nshare sort of how how uh what I what I figured  ",
+    "start": 222.64,
+    "duration": 6.16
+   },
+   {
+    "text": "out over the past 15 years all right um so going \nback in 2017 I gave a talk at gophercon titled  ",
+    "start": 228.8,
+    "duration": 7.12
+   },
+   {
+    "text": "uh advanced testing with go and as the title and \nthen you may suggest this is fairly gosp specific  ",
+    "start": 235.92,
+    "duration": 5.28
+   },
+   {
+    "text": "um or this was heavily heavil a lot of examples \nwere go here um but uh over the years a lot of  ",
+    "start": 241.2,
+    "duration": 6.88
+   },
+   {
+    "text": "people have come up this is sort of one of the \nmost watched talks I've ever given u a lot of  ",
+    "start": 248.08,
+    "duration": 3.52
+   },
+   {
+    "text": "people have come to me and said even if I don't \nwrite go I found value in watching this talk and  ",
+    "start": 251.6,
+    "duration": 5.44
+   },
+   {
+    "text": "uh it's been almost 10 years and I felt that \nhaving a sequel to this talk would be a good  ",
+    "start": 257.04,
+    "duration": 6.08
+   },
+   {
+    "text": "idea because I've learned a lot more um I've \nexperienced more complex situations and and  ",
+    "start": 263.12,
+    "duration": 5.28
+   },
+   {
+    "text": "I was sort of cut short in this and I wanted to \ntalk about more but an important part of that is  ",
+    "start": 268.4,
+    "duration": 4
+   },
+   {
+    "text": "I'm trying not to overlap at all with this talk \nso there's one or one concept that overlaps with  ",
+    "start": 272.4,
+    "duration": 6.32
+   },
+   {
+    "text": "this only because we're going to use it in the \nfuture things I talk about but if some of the  ",
+    "start": 278.72,
+    "duration": 4.56
+   },
+   {
+    "text": "things I talk about maybe seem like I'm jumping \ninto something advanced uh this has a lot more  ",
+    "start": 283.28,
+    "duration": 5.92
+   },
+   {
+    "text": "even even though this has advanced in the title \nthis has a lot more elementary concepts and even  ",
+    "start": 289.2,
+    "duration": 4.24
+   },
+   {
+    "text": "if you don't write go like that if you like this \ntalk I think you'll you would like uh watching  ",
+    "start": 293.44,
+    "duration": 4.96
+   },
+   {
+    "text": "that one as well okay so let's start getting into \nit here's what we're taught right like in school  ",
+    "start": 298.4,
+    "duration": 6.96
+   },
+   {
+    "text": "or in testing chapters of programming books or \nsomething like that we're sort of taught that  ",
+    "start": 305.36,
+    "duration": 5.52
+   },
+   {
+    "text": "uh there's some operation there's some output \nyou run it and you expect or assert the out  ",
+    "start": 310.88,
+    "duration": 5.6
+   },
+   {
+    "text": "uh the out that output and some stuff is like \nthis and if the stuff if what you're doing is  ",
+    "start": 316.48,
+    "duration": 5.92
+   },
+   {
+    "text": "like this then great it's easy we all have a great \ntime and generally we'll write tests um but the  ",
+    "start": 322.4,
+    "duration": 5.6
+   },
+   {
+    "text": "issue is that let make sure you get this right the \nreality is that in a lot of real world cases you  ",
+    "start": 328,
+    "duration": 7.68
+   },
+   {
+    "text": "might run into something where AD is actually \nsubprocessing to a shell running BC for some  ",
+    "start": 335.68,
+    "duration": 5.28
+   },
+   {
+    "text": "reason and you wanted it to work on Windows and \nnow it doesn't work on Windows um this is silly  ",
+    "start": 340.96,
+    "duration": 5.12
+   },
+   {
+    "text": "this is not reality like the only ecosystem that \nwould possibly do this is probably JavaScript um  ",
+    "start": 346.08,
+    "duration": 6.48
+   },
+   {
+    "text": "uh but the whole point is that reality is actually \nmessy right like most tests really don't come down  ",
+    "start": 352.56,
+    "duration": 7.36
+   },
+   {
+    "text": "to that simple run a thing get an output you're \nhappy situation um at least in my experience a  ",
+    "start": 359.92,
+    "duration": 6.48
+   },
+   {
+    "text": "lot of the things that I actually care to work \ndon't fall into that category they fall into  ",
+    "start": 366.4,
+    "duration": 5.28
+   },
+   {
+    "text": "these categories where they have side effects or \nthere's a complex state of the world that needs to  ",
+    "start": 371.68,
+    "duration": 5.36
+   },
+   {
+    "text": "be created in order to even run it in the first \nplace um you know networking other devices like  ",
+    "start": 377.04,
+    "duration": 5.2
+   },
+   {
+    "text": "GPUs concurrency and so on and so forth the list \ngoes on and I'm not going to go into detail about  ",
+    "start": 382.24,
+    "duration": 4.8
+   },
+   {
+    "text": "this i just hope that people agree and and have \nnoticed this in their own uh their own code and  ",
+    "start": 387.04,
+    "duration": 6.16
+   },
+   {
+    "text": "a lot of these are what give rise to you you \nwork in one of these categories and say hey  ",
+    "start": 393.2,
+    "duration": 3.44
+   },
+   {
+    "text": "this couldn't be tested uh but you know it works \nmaybe okay so the last thing I want to talk about  ",
+    "start": 396.64,
+    "duration": 8.08
+   },
+   {
+    "text": "um one more setup slide before we sort of get \ninto it is the two sides to testing so there's  ",
+    "start": 404.72,
+    "duration": 5.68
+   },
+   {
+    "text": "two parts to testing they're both equally \nimportant um this is also going to be the  ",
+    "start": 410.4,
+    "duration": 4.4
+   },
+   {
+    "text": "slide format so if the slide header starts with a \ntest tube we're going to be talking about testing  ",
+    "start": 414.8,
+    "duration": 4.64
+   },
+   {
+    "text": "strategy if the t slide header starts with soap \nand bubbles uh we're going to be talking about  ",
+    "start": 419.44,
+    "duration": 4.48
+   },
+   {
+    "text": "testability so uh testing strategy doesn't need \nan explanation that's how to test something um  ",
+    "start": 423.92,
+    "duration": 6.24
+   },
+   {
+    "text": "without this test don't exist everyone gets this \none it's easy the second one is just as important  ",
+    "start": 430.16,
+    "duration": 5.2
+   },
+   {
+    "text": "but the one that I find regardless of engineering \nexperience gets ignored more often is testability  ",
+    "start": 435.36,
+    "duration": 6.96
+   },
+   {
+    "text": "um if software isn't made testable there actually \nare cases where you can say this can't be tested  ",
+    "start": 442.32,
+    "duration": 6.32
+   },
+   {
+    "text": "and you would be telling the truth um so you \nneed to pair testability with actual testing  ",
+    "start": 448.64,
+    "duration": 5.36
+   },
+   {
+    "text": "strategy in order to be able to test everything \nand the way you achieve testability generally are  ",
+    "start": 454,
+    "duration": 5.44
+   },
+   {
+    "text": "things like proper code structure uh making the \nright uh APIs available making something friendly  ",
+    "start": 459.44,
+    "duration": 5.2
+   },
+   {
+    "text": "for automation things like that um so I'm going to \nbe talking about both of these intermixed in this  ",
+    "start": 464.64,
+    "duration": 5.12
+   },
+   {
+    "text": "again with the the slide design uh guiding it in \norder to to get us to be able to test more things",
+    "start": 469.76,
+    "duration": 8.24
+   },
+   {
+    "text": "all right so let's get started with our first \ntesting strategy oh another important point the  ",
+    "start": 478,
+    "duration": 4.32
+   },
+   {
+    "text": "slides are roughly in order of simplest to uh more \ncomplicated or more advanced so if you feel that  ",
+    "start": 482.32,
+    "duration": 8.64
+   },
+   {
+    "text": "some of this stuff is like oh this is obvious and \nthis whole talk is going to be obvious i suspect  ",
+    "start": 490.96,
+    "duration": 4
+   },
+   {
+    "text": "it won't i hope it won't but based on earlier \ntalks this is a pretty advanced group so maybe so  ",
+    "start": 494.96,
+    "duration": 5.12
+   },
+   {
+    "text": "um but let's get started with uh the first one \nsnapshot testing um sometimes this is also called  ",
+    "start": 500.08,
+    "duration": 4.88
+   },
+   {
+    "text": "uh golden files testing ground truth testing um \nother things like that um snapshot testing is I  ",
+    "start": 504.96,
+    "duration": 5.6
+   },
+   {
+    "text": "used to call it some of those phrases but I feel \nlike snapshot testing is more of the norm nowadays  ",
+    "start": 510.56,
+    "duration": 4.4
+   },
+   {
+    "text": "culturally so that's what I'm going to call it \nhere um the scenario where you want to do snapshot  ",
+    "start": 514.96,
+    "duration": 4.56
+   },
+   {
+    "text": "testing generally is when you have some sort \nof complex output format where programmatically  ",
+    "start": 519.52,
+    "duration": 5.52
+   },
+   {
+    "text": "coding the comparisons is difficult um that's I \nthink if you are familiar with snapshot testing  ",
+    "start": 525.04,
+    "duration": 6.48
+   },
+   {
+    "text": "the one that you'd be familiar with a lesser \ndiscussed scenario but I think possibly more  ",
+    "start": 531.52,
+    "duration": 5.52
+   },
+   {
+    "text": "powerful for snapshot testing is that it \noften gives you better diffs to understand  ",
+    "start": 537.04,
+    "duration": 5.28
+   },
+   {
+    "text": "uh why something failed and I'm going to show you \nan example of this so here's oh this came out way  ",
+    "start": 542.32,
+    "duration": 7.84
+   },
+   {
+    "text": "smaller than I expected um here's an example \ndirectly from Ghosty my terminal emulator um  ",
+    "start": 550.16,
+    "duration": 6.16
+   },
+   {
+    "text": "when I previewed this locally that image was \nreally small and the code was really big so  ",
+    "start": 556.32,
+    "duration": 3.92
+   },
+   {
+    "text": "I don't know um but um the code you don't need \nto read it the code is Zigg i'm going to use Zig  ",
+    "start": 560.24,
+    "duration": 5.84
+   },
+   {
+    "text": "examples in this this talk is totally language \nagnostic it doesn't matter so ignore that um  ",
+    "start": 566.08,
+    "duration": 4.4
+   },
+   {
+    "text": "but basically what we're doing here is GOC has an \nembedded sprite font within the terminal emulator  ",
+    "start": 570.48,
+    "duration": 6.56
+   },
+   {
+    "text": "there's a bunch of glyphs that terminals render \nthat depend on the grid size to be perfect so  ",
+    "start": 577.04,
+    "duration": 4.8
+   },
+   {
+    "text": "the ones you're probably most familiar with are \nPowerShell type glyphs like the arrows um if you  ",
+    "start": 581.84,
+    "duration": 5.04
+   },
+   {
+    "text": "end up using a font if you see this right now \nin your terminal you use a font and the arrows  ",
+    "start": 586.88,
+    "duration": 3.84
+   },
+   {
+    "text": "like don't quite perfectly match up with your \ngrid size um then the terminal is not doing  ",
+    "start": 590.72,
+    "duration": 4.88
+   },
+   {
+    "text": "this what Ghosti does is those glyph code points \nwe programmatically rasterize given the current  ",
+    "start": 595.6,
+    "duration": 6.16
+   },
+   {
+    "text": "grid dimensions so they're always pixel perfect \nthis is not uncommon a handful of terminals do  ",
+    "start": 601.76,
+    "duration": 4.56
+   },
+   {
+    "text": "this um but the issue is that how do you test this \nhow do we make sure it works specifically one of  ",
+    "start": 606.32,
+    "duration": 5.2
+   },
+   {
+    "text": "the first things we found was that we had an off \nby one error when the grid size was odd in either  ",
+    "start": 611.52,
+    "duration": 4.72
+   },
+   {
+    "text": "dimension and we were one pixel off and so one \nof the ways oh and also new glyphs are introduced  ",
+    "start": 616.24,
+    "duration": 6.8
+   },
+   {
+    "text": "all the time we've changed out the library of \nhow we rasterize and things like that how do we  ",
+    "start": 623.04,
+    "duration": 3.44
+   },
+   {
+    "text": "make sure we don't regress this stuff this is \na perfect case for snapshot testing what we do  ",
+    "start": 626.48,
+    "duration": 4.88
+   },
+   {
+    "text": "is we embed a we render a bit map of every glyph \nthat we programmatically rasterize we we commit  ",
+    "start": 631.36,
+    "duration": 6.4
+   },
+   {
+    "text": "that directly to the repository and we compare \nit pretty straightforward that's the snapshot  ",
+    "start": 637.76,
+    "duration": 4
+   },
+   {
+    "text": "and that's how we compare what the code was trying \nto show you there is that there's a basic step at  ",
+    "start": 641.76,
+    "duration": 4.48
+   },
+   {
+    "text": "the bottom where we read this ground truth we run \nthe actual rasterization and we just compare it  ",
+    "start": 646.24,
+    "duration": 4.64
+   },
+   {
+    "text": "there's nothing nothing fancy there but one of the \nthings I talked about is that one of the helpful  ",
+    "start": 650.88,
+    "duration": 5.92
+   },
+   {
+    "text": "properties of ground truth testing snapshot \ntesting is better diffs um and in this case  ",
+    "start": 656.8,
+    "duration": 5.36
+   },
+   {
+    "text": "since our comparison is an image we could apply \nstandard image diffing techniques to this and we  ",
+    "start": 662.16,
+    "duration": 5.68
+   },
+   {
+    "text": "do do this also in the repo so when the test fails \nwe also generate the diff and dump it to the file  ",
+    "start": 667.84,
+    "duration": 4.8
+   },
+   {
+    "text": "system as part of the test run um and again I \nthought this would be a little bit more readable  ",
+    "start": 672.64,
+    "duration": 4.64
+   },
+   {
+    "text": "um but what I did was I artificially modified \nour code to draw vertical bars one pixel off to  ",
+    "start": 677.28,
+    "duration": 4.88
+   },
+   {
+    "text": "the right it produced a failure and the diffs on \nthe right um it's a bit hard to see but there are  ",
+    "start": 682.16,
+    "duration": 4.48
+   },
+   {
+    "text": "some green lines in there um that's the diff that \ngets generated um and the thing that I want to  ",
+    "start": 686.64,
+    "duration": 5.68
+   },
+   {
+    "text": "point out here is that this is a more helpful diff \nbecause prior to this we did have some tests and  ",
+    "start": 692.32,
+    "duration": 6
+   },
+   {
+    "text": "it would just basically say it didn't match um or \nthis pixel in this place was wrong one thing that  ",
+    "start": 698.32,
+    "duration": 5.68
+   },
+   {
+    "text": "snapshot testing gives you is snapshots usually \nhave more context than a single assertion like yes  ",
+    "start": 704,
+    "duration": 5.36
+   },
+   {
+    "text": "this one pixel is wrong but here's all the pixels \nso you could see and usually standard assertions  ",
+    "start": 709.36,
+    "duration": 4.4
+   },
+   {
+    "text": "in like a unit test type environment don't also \ninclude the greater context and snapshots tend to  ",
+    "start": 713.76,
+    "duration": 5.44
+   },
+   {
+    "text": "so in this case I could see very clearly that \nvertical bars are an issue I could see it's  ",
+    "start": 719.2,
+    "duration": 5.2
+   },
+   {
+    "text": "across multiple glyphs and me with my experience \nwith the codebase when I see something like this  ",
+    "start": 724.4,
+    "duration": 4.24
+   },
+   {
+    "text": "immediately think some common function that draws \nvertical bars is wrong and that's what I ended up  ",
+    "start": 728.64,
+    "duration": 6.56
+   },
+   {
+    "text": "you know breaking here um this doesn't just apply \nto images Images make for an easy visual example  ",
+    "start": 735.2,
+    "duration": 5.2
+   },
+   {
+    "text": "um but for example uh for Terraform uh about a \ndecade ago uh one thing that we ran into was that  ",
+    "start": 740.4,
+    "duration": 7.44
+   },
+   {
+    "text": "uh the first step that Terraform does is builds \na resource graph that gets executed um and we  ",
+    "start": 747.84,
+    "duration": 4.56
+   },
+   {
+    "text": "had a bunch of tests around building that graph \nand we would get failures saying this expected  ",
+    "start": 752.4,
+    "duration": 4.4
+   },
+   {
+    "text": "node this expected edge doesn't exist and it \nwould be very difficult we were spending a lot  ",
+    "start": 756.8,
+    "duration": 4.16
+   },
+   {
+    "text": "of time as engineers figuring out what of the \ngraph changed so one of the things I changed  ",
+    "start": 760.96,
+    "duration": 4.4
+   },
+   {
+    "text": "was even though it wasn't hard to program those \nassertions the diffing was very hard for us so I  ",
+    "start": 765.36,
+    "duration": 5.44
+   },
+   {
+    "text": "ended up starting to dump the expected graph and \nthe graph we got and then doing uh generating a  ",
+    "start": 770.8,
+    "duration": 6.96
+   },
+   {
+    "text": "dot format that actually colored the edges that \nwere missing red the bonus edges green vertices  ",
+    "start": 777.76,
+    "duration": 4.88
+   },
+   {
+    "text": "so on then you could load the whole graph and and \ndebugging these things became much much easier um  ",
+    "start": 782.64,
+    "duration": 5.84
+   },
+   {
+    "text": "that was actually a text diffing format you \ncould render that into an image but um that  ",
+    "start": 788.48,
+    "duration": 3.84
+   },
+   {
+    "text": "was just text stiffing again since we're missing \none verticy but we could see all the vertices the  ",
+    "start": 792.32,
+    "duration": 4.48
+   },
+   {
+    "text": "greater context around it uh debugging became \neasier so I think this is actually the bigger  ",
+    "start": 796.8,
+    "duration": 5.04
+   },
+   {
+    "text": "benefit of snapshot testing uh um but something to \nkeep in mind okay this next section I didn't mean  ",
+    "start": 801.84,
+    "duration": 7.12
+   },
+   {
+    "text": "to keep in here so I'm actually going to skip it \num uh you could that one overlaps as well with the  ",
+    "start": 808.96,
+    "duration": 7.68
+   },
+   {
+    "text": "uh gopher con talk so you could you could \nlook into that one it was also kind of like  ",
+    "start": 816.64,
+    "duration": 3.52
+   },
+   {
+    "text": "a opinionated one that people tend to get upset \nabout so it's fine we should skip it anyway um  ",
+    "start": 820.16,
+    "duration": 7.12
+   },
+   {
+    "text": "okay let's talk about a testability subject \nso soap and bubbles um isolating side effects  ",
+    "start": 827.28,
+    "duration": 6.24
+   },
+   {
+    "text": "i actually think if if there's no other part of \nthis talk that you pay attention to this is the  ",
+    "start": 833.52,
+    "duration": 4.64
+   },
+   {
+    "text": "number one force multiplying strategy that sort of \nexists to make code testable um this comes up over  ",
+    "start": 838.16,
+    "duration": 7.92
+   },
+   {
+    "text": "and over in different contexts and the scenario is \nthis uh you have some sort of behavior you want to  ",
+    "start": 846.08,
+    "duration": 5.92
+   },
+   {
+    "text": "test but it's reliant on some sort of external \nIO or otherwise complex system that's sort of  ",
+    "start": 852,
+    "duration": 5.44
+   },
+   {
+    "text": "filled with side effect type behavior um and this \nis a really common case of this can't be tested  ",
+    "start": 857.44,
+    "duration": 5.76
+   },
+   {
+    "text": "um and what you're looking for the goal with this \nis within this IO complexity state soup you're  ",
+    "start": 863.2,
+    "duration": 7.12
+   },
+   {
+    "text": "trying to find the purely functional behavior \nstuck in there extract it out reorder things  ",
+    "start": 870.32,
+    "duration": 5.84
+   },
+   {
+    "text": "in order to get something that you could mostly \ntest in this case you could usually get most of  ",
+    "start": 876.16,
+    "duration": 5.6
+   },
+   {
+    "text": "the complexity tested um as a result of this what \nyou get is something that is obviously testable  ",
+    "start": 881.76,
+    "duration": 6.4
+   },
+   {
+    "text": "and I'm going to show you an example of this \nyou get something that's obviously testable but  ",
+    "start": 888.16,
+    "duration": 3.76
+   },
+   {
+    "text": "it becomes a garbage in garbage out type of test \nand what I mean by that is you can't in this case  ",
+    "start": 891.92,
+    "duration": 6.88
+   },
+   {
+    "text": "um simulate the external sidey things so you're \ngoing to artificially provide those inputs and  ",
+    "start": 898.8,
+    "duration": 6.64
+   },
+   {
+    "text": "so if you provide garbage and you test garbage \nyou're going to get garbage out you need to make  ",
+    "start": 905.44,
+    "duration": 4.56
+   },
+   {
+    "text": "sure that the inputs that you're going to be \nproviding to these sorts of tests are actually  ",
+    "start": 910,
+    "duration": 4
+   },
+   {
+    "text": "realistic in real world um and again I'm that's \nconceptual let's see it in practice okay so here  ",
+    "start": 914,
+    "duration": 8.08
+   },
+   {
+    "text": "is something we're going to start visually and \nthen see code but I actually doubt we're going  ",
+    "start": 922.08,
+    "duration": 3.6
+   },
+   {
+    "text": "to see any code given the slide sizes um but \nlet's try to understand this visually um here's  ",
+    "start": 925.68,
+    "duration": 6.08
+   },
+   {
+    "text": "a simplified but real example from GOI again one \nof the things a terminal emulator has to do is  ",
+    "start": 931.76,
+    "duration": 6.88
+   },
+   {
+    "text": "uh probably the main thing that it has to do is \nwhen you press something on the keyboard it has  ",
+    "start": 938.64,
+    "duration": 4.88
+   },
+   {
+    "text": "to encode that into some format which is then \nsent to your shell or whatever running program  ",
+    "start": 943.52,
+    "duration": 4.08
+   },
+   {
+    "text": "and then it does whatever you know basic things \nlike if you press controlr at your shell prompt  ",
+    "start": 947.6,
+    "duration": 4.4
+   },
+   {
+    "text": "you tend to expect a reverse search to show up \num so on and so forth early versions of Ghosti  ",
+    "start": 952,
+    "duration": 6.16
+   },
+   {
+    "text": "uh had a keyboard input handler that looked like \nthe above image um basically what would happen  ",
+    "start": 958.16,
+    "duration": 4.48
+   },
+   {
+    "text": "here is a user would press a key we would read \nmouse state which seems odd but depending on mouse  ",
+    "start": 962.64,
+    "duration": 4.96
+   },
+   {
+    "text": "state it actually affects whether a key should be \nencoded at all like if you're actually actively  ",
+    "start": 967.6,
+    "duration": 3.84
+   },
+   {
+    "text": "highlighting something and you press uh press \ncertain keys you might want to move the highlight  ",
+    "start": 971.44,
+    "duration": 5.12
+   },
+   {
+    "text": "shift the highlight things like that so we would \nfirst grab mouse state check respond in some way  ",
+    "start": 976.56,
+    "duration": 5.36
+   },
+   {
+    "text": "then we would check keyboard state because we need \nto know what keys are pressed what modifiers are  ",
+    "start": 981.92,
+    "duration": 4.16
+   },
+   {
+    "text": "pressed is it a repeat is it a first press you \nknow things like that um do stuff around that  ",
+    "start": 986.08,
+    "duration": 5.36
+   },
+   {
+    "text": "then we would read terminal settings there's a \nvariety of settings that affect how it's encoded  ",
+    "start": 991.44,
+    "duration": 4.48
+   },
+   {
+    "text": "are we doing legacy encoding kitty encoding within \neach of those are we encoding alternate unicode  ",
+    "start": 995.92,
+    "duration": 6.24
+   },
+   {
+    "text": "code points are we encoding control is you know \ndifferently there there's a bunch of stuff and  ",
+    "start": 1002.16,
+    "duration": 4.48
+   },
+   {
+    "text": "then finally we encode the key and then write it \nout to the actual PTY that we have uh and this  ",
+    "start": 1006.64,
+    "duration": 5.12
+   },
+   {
+    "text": "was untested because setting up mouse keyboard \nstate stuff like that uh is non-trivial and I  ",
+    "start": 1011.76,
+    "duration": 5.84
+   },
+   {
+    "text": "originally approached this as oh this isn't \na testable thing um and uh I punted it to a  ",
+    "start": 1017.6,
+    "duration": 6.24
+   },
+   {
+    "text": "full endto-end test i figured one day I would \nprobably spin up a VM or something synthesize  ",
+    "start": 1023.84,
+    "duration": 4.24
+   },
+   {
+    "text": "inputs and assert something um I just punted it \naway like we'll figure it out later uh but then  ",
+    "start": 1028.08,
+    "duration": 6.96
+   },
+   {
+    "text": "uh I sort of got punched in the face enough with \nthis code uh constant regressions happening here  ",
+    "start": 1035.04,
+    "duration": 5.12
+   },
+   {
+    "text": "a lot of complexity that I realized I had to do \nsomething even if that something was that VMbased  ",
+    "start": 1040.16,
+    "duration": 5.04
+   },
+   {
+    "text": "test right now and I I took an a I actually sat \ndown and focused on I need to make this testable  ",
+    "start": 1045.2,
+    "duration": 5.36
+   },
+   {
+    "text": "because this can't go on um and what I realized \nis what these colors are showing if you could  ",
+    "start": 1050.56,
+    "duration": 4.56
+   },
+   {
+    "text": "see the colors um the yellow is the stuff that's \ndependent on external logic and the green is the  ",
+    "start": 1055.12,
+    "duration": 7.12
+   },
+   {
+    "text": "stuff that doesn't need any is is sort of pure \nit just has some inputs and gives you a set of  ",
+    "start": 1062.24,
+    "duration": 4.88
+   },
+   {
+    "text": "outputs and doesn't touch any external systems and \nit's really easy to see here cuz it's colorized  ",
+    "start": 1067.12,
+    "duration": 5.84
+   },
+   {
+    "text": "and I simplified it into distinct categories of \nfunction calls and also made it alternating um but  ",
+    "start": 1072.96,
+    "duration": 5.68
+   },
+   {
+    "text": "hopefully people could understand that the reality \nof this function at the time was that all of this  ",
+    "start": 1078.64,
+    "duration": 4.8
+   },
+   {
+    "text": "was intermixed and we would grab state when we \nneeded it and run conditionals on it uh and it  ",
+    "start": 1083.44,
+    "duration": 4.56
+   },
+   {
+    "text": "wasn't at least to me uh it took me a few hours of \nreally staring at this code to to see the shape of  ",
+    "start": 1088,
+    "duration": 5.68
+   },
+   {
+    "text": "suddenly something emerge and what I saw emerge \nwas um this at the bottom if I actually took all  ",
+    "start": 1093.68,
+    "duration": 7.2
+   },
+   {
+    "text": "of the stuff that grabbed external state moved \nit to the top the sort of turn it into a read  ",
+    "start": 1100.88,
+    "duration": 4.96
+   },
+   {
+    "text": "process write order then I could isolate that \nyou know provide artificial inputs there test  ",
+    "start": 1105.84,
+    "duration": 6.96
+   },
+   {
+    "text": "this green thing that is pure just has inputs \nand gives you an output uh and then it becomes  ",
+    "start": 1112.8,
+    "duration": 5.12
+   },
+   {
+    "text": "that testing 101 you know expect add 1 plus 2 \nequals 3 sort of environment and and in this  ",
+    "start": 1117.92,
+    "duration": 7.6
+   },
+   {
+    "text": "case most of the complexity most of the bugs most \nof the issues was in this green thing so we were  ",
+    "start": 1125.52,
+    "duration": 4.32
+   },
+   {
+    "text": "able to really dramatically eliminate a bunch of \nissues and also that made it much easier to fuzz  ",
+    "start": 1129.84,
+    "duration": 5.28
+   },
+   {
+    "text": "and things like that um and I'm not going to talk \nabout fuzzing in this there's enough of that here",
+    "start": 1135.12,
+    "duration": 7.44
+   },
+   {
+    "text": "yep that's what I expected um this is the actual \ncode from the key encoder i wish you could see the  ",
+    "start": 1142.56,
+    "duration": 5.44
+   },
+   {
+    "text": "bottom the bottom is more important but um the \ntop just know that each line I think you could  ",
+    "start": 1148,
+    "duration": 4.8
+   },
+   {
+    "text": "all see lines just not the text that's in the \nline each line is a piece of state whether it's  ",
+    "start": 1152.8,
+    "duration": 5.76
+   },
+   {
+    "text": "structure a boolean an integer a character um \nit's a piece of state that's needed to do the  ",
+    "start": 1158.56,
+    "duration": 6.32
+   },
+   {
+    "text": "key encoding and what I'm just trying to visualize \nhere is how much state is actually required for a  ",
+    "start": 1164.88,
+    "duration": 5.04
+   },
+   {
+    "text": "terminal to produce a valid key encoding there's \nsomething like in total there's something like  ",
+    "start": 1169.92,
+    "duration": 4.88
+   },
+   {
+    "text": "15 different fields here some of it is produced \nby the operating system some of it's produced by  ",
+    "start": 1174.8,
+    "duration": 4.64
+   },
+   {
+    "text": "the terminal its internal settings um but the \nbottom is an actual test I copied out directly  ",
+    "start": 1179.44,
+    "duration": 6.16
+   },
+   {
+    "text": "just verbatim zero edits to show the types of \nregressions that we can now test against and  ",
+    "start": 1185.6,
+    "duration": 5.44
+   },
+   {
+    "text": "what the bottom test is doing just believe me and \nyou could look at the slides later uh it's testing  ",
+    "start": 1191.04,
+    "duration": 5.52
+   },
+   {
+    "text": "how we encode a certain input from a Russian \nkeyboard layout with kitty keyboard settings  ",
+    "start": 1196.56,
+    "duration": 5.52
+   },
+   {
+    "text": "encoded to also add alternate unicode characters \num and in predicts expects we get the right thing  ",
+    "start": 1202.08,
+    "duration": 7.12
+   },
+   {
+    "text": "this is the reason we I had to test this because \nevery time I would fix a feature or fix a bug or  ",
+    "start": 1209.2,
+    "duration": 5.84
+   },
+   {
+    "text": "implement a feature I would regress some to me you \nknow very foreign layout that I I of course was  ",
+    "start": 1215.04,
+    "duration": 8
+   },
+   {
+    "text": "not just running I don't speak type Russian um and \nand also getting the specific kitty layout is very  ",
+    "start": 1223.04,
+    "duration": 6.64
+   },
+   {
+    "text": "difficult so you know this is very common there's \nRussian Japanese Chinese Hungarian like all sorts  ",
+    "start": 1229.68,
+    "duration": 6
+   },
+   {
+    "text": "of very language specific test cases in there \nto make sure we constantly do the right thing  ",
+    "start": 1235.68,
+    "duration": 3.92
+   },
+   {
+    "text": "and I think because of this u Goi has one of the \nmost complete and stable sort of encoding uh key  ",
+    "start": 1239.6,
+    "duration": 5.76
+   },
+   {
+    "text": "encoding uh features out there and so this helped \na lot um and this is sort of the the key point of  ",
+    "start": 1245.36,
+    "duration": 7.12
+   },
+   {
+    "text": "isolating the side effects and basically every \nsection from here on out is going to continue to  ",
+    "start": 1252.48,
+    "duration": 6.4
+   },
+   {
+    "text": "show examples of this we're going to take snapshot \ntesting we're going to take isolating side effects  ",
+    "start": 1258.88,
+    "duration": 5.2
+   },
+   {
+    "text": "and we're going to bring them together to do \nsomething more and more complicated all right GPUs  ",
+    "start": 1264.08,
+    "duration": 6.88
+   },
+   {
+    "text": "um what a crazy time for GPUs uh so uh thankfully \nI I I don't work at OpenAI so I'm not going to  ",
+    "start": 1270.96,
+    "duration": 10.4
+   },
+   {
+    "text": "talk about AI at all in this talk u I'm just \ngoing to talk about GPU programming in general  ",
+    "start": 1281.36,
+    "duration": 5.36
+   },
+   {
+    "text": "it could apply to AI but it in my case it \napplies to rendering and some compute um but I  ",
+    "start": 1286.72,
+    "duration": 5.04
+   },
+   {
+    "text": "want to talk about GPU programming and GPU testing \nactually so background uh Ghosty is a GPU rendered  ",
+    "start": 1291.76,
+    "duration": 8.32
+   },
+   {
+    "text": "terminal emulator and what that means is when you \nrun the terminal that main thing you see with your  ",
+    "start": 1300.08,
+    "duration": 4.24
+   },
+   {
+    "text": "cursor blinking that whole thing is just an image \nthat I'm rendering via the GPU we also do a little  ",
+    "start": 1304.32,
+    "duration": 6.4
+   },
+   {
+    "text": "bit of compute on the GPU um it was my personally \nit was my first foray into writing any kind of GPU  ",
+    "start": 1310.72,
+    "duration": 6.88
+   },
+   {
+    "text": "code starting a few years ago um prior to that I \nI lived purely on the CPU and given that when I  ",
+    "start": 1317.6,
+    "duration": 6.24
+   },
+   {
+    "text": "started coming into it one of the first things \nI asked was all right how do I test this um my  ",
+    "start": 1323.84,
+    "duration": 6.16
+   },
+   {
+    "text": "initial feeling in response was the classic can't \nbe tested this seemed like a very obvious thing  ",
+    "start": 1330,
+    "duration": 4.8
+   },
+   {
+    "text": "that I should spin up a VM and take screenshots \nof i was rendering after all so that seemed to  ",
+    "start": 1334.8,
+    "duration": 4.48
+   },
+   {
+    "text": "be the right solution um but uh for years our \nrenderers didn't have unit tests and for years  ",
+    "start": 1339.28,
+    "duration": 5.6
+   },
+   {
+    "text": "similar to key encoding we would just whack-a-ole \nregressions constantly in the renderer uh in the  ",
+    "start": 1344.88,
+    "duration": 6.48
+   },
+   {
+    "text": "GPU code and so finally I sat down and said I need \nto figure this out uh resources on how to test  ",
+    "start": 1351.36,
+    "duration": 7.52
+   },
+   {
+    "text": "GPU logic is surprisingly scant like if you do a \nweb search of how to test GPUs it's one of those  ",
+    "start": 1358.88,
+    "duration": 6.72
+   },
+   {
+    "text": "rare things where Google the first page is just \nlike completely garbage there's one response that  ",
+    "start": 1365.6,
+    "duration": 7.04
+   },
+   {
+    "text": "uh has an idea that's kind of interesting but \nit was just an idea that no one implemented so  ",
+    "start": 1372.64,
+    "duration": 4.8
+   },
+   {
+    "text": "um it kind of leads you in a direction that \nyou then have to figure out on your own um I  ",
+    "start": 1377.44,
+    "duration": 4.24
+   },
+   {
+    "text": "went from that to uh going to the Kronos group uh \nApple and Microsoft and downloading the reference  ",
+    "start": 1381.68,
+    "duration": 8
+   },
+   {
+    "text": "material for DirectX Direct 3D Metal uh and OpenGL \nVulcan and all their docs anything they could  ",
+    "start": 1389.68,
+    "duration": 6.08
+   },
+   {
+    "text": "provide me in big text format and I did command \nF searching um LLVM assistance searching on that  ",
+    "start": 1395.76,
+    "duration": 7.44
+   },
+   {
+    "text": "um everything i looked for test verify snapshot \num uh st uh bug stability like I I looked for all  ",
+    "start": 1403.2,
+    "duration": 6.8
+   },
+   {
+    "text": "these um terms and the amazing thing is the total \nreference material across those three vendors for  ",
+    "start": 1410,
+    "duration": 5.76
+   },
+   {
+    "text": "their language specification driver specifications \nand so on is something like 4,000 pages of PDF and  ",
+    "start": 1415.76,
+    "duration": 6.32
+   },
+   {
+    "text": "I didn't get a single hit on any of those terms \nlike the word didn't pop up one time so as far  ",
+    "start": 1422.08,
+    "duration": 6.8
+   },
+   {
+    "text": "as I could find there are zero official resources \non how to do testing with GPUs um and very very  ",
+    "start": 1428.88,
+    "duration": 7.28
+   },
+   {
+    "text": "few people have even cared to ask the question at \nleast publicly to where it was indexed so that's  ",
+    "start": 1436.16,
+    "duration": 6.48
+   },
+   {
+    "text": "where I was left uh I took that mostly as a \nchallenge to see if well I feel pretty good  ",
+    "start": 1442.64,
+    "duration": 6.16
+   },
+   {
+    "text": "about testing i like testing maybe I could figure \nthis out and uh I think I did at least something  ",
+    "start": 1448.8,
+    "duration": 5.28
+   },
+   {
+    "text": "that worked for me pretty well um so this is where \nI'm just going to add a quick disclaimer that you  ",
+    "start": 1454.08,
+    "duration": 4.96
+   },
+   {
+    "text": "could probably tell based on my experience here \nthat I'm not an expert on GPUs i never worked on  ",
+    "start": 1459.04,
+    "duration": 3.68
+   },
+   {
+    "text": "complicated 3D games u my terminal emulator is one \nof the only things beyond like toy like Advent of  ",
+    "start": 1462.72,
+    "duration": 5.84
+   },
+   {
+    "text": "Code examples that ever used a GPU i'm not quite \nsure that my techniques here actually generalize  ",
+    "start": 1468.56,
+    "duration": 5.6
+   },
+   {
+    "text": "that well um in my defense uh GOI does have about \n15,000 lines of renderer code split across Metal  ",
+    "start": 1474.16,
+    "duration": 7.76
+   },
+   {
+    "text": "and OpenGL um we have separate renderers for \nboth systems and uh that includes both the CPU  ",
+    "start": 1481.92,
+    "duration": 6
+   },
+   {
+    "text": "code and the the shaders for the GPU the shaders \nare about 2,000 lines so 13,000 on the CPU 2,000  ",
+    "start": 1487.92,
+    "duration": 5.92
+   },
+   {
+    "text": "on the GPU um that that's what I was working \nwith that's what I was trying to test uh the  ",
+    "start": 1493.84,
+    "duration": 5.44
+   },
+   {
+    "text": "core realization I came up with here is that uh \nGPU programming requires two sides i'm going to  ",
+    "start": 1499.28,
+    "duration": 5.6
+   },
+   {
+    "text": "go into that background there's the CPU side to \nprepare the data and then process the results  ",
+    "start": 1504.88,
+    "duration": 4.56
+   },
+   {
+    "text": "usually and the GPU part that actually you know \nruns the shaders uh and I felt that we can test  ",
+    "start": 1509.44,
+    "duration": 6.32
+   },
+   {
+    "text": "each of those in isolation and specifically really \nclearly a GPU is just a pure function evaluator  ",
+    "start": 1515.76,
+    "duration": 6.72
+   },
+   {
+    "text": "um which makes testing really easy but setting \nup the workloads really hard which is kind of a  ",
+    "start": 1522.48,
+    "duration": 4.48
+   },
+   {
+    "text": "funny thing to run into um but let's go ahead and \nlook at this more visually and start with the GPU  ",
+    "start": 1526.96,
+    "duration": 5.6
+   },
+   {
+    "text": "side uh the CPU side um we could actually read \nthis basic thing um so as a point of background  ",
+    "start": 1532.56,
+    "duration": 5.6
+   },
+   {
+    "text": "for those less familiar with GPU programming um \nthe CPU do does have to do some work to prepare  ",
+    "start": 1538.16,
+    "duration": 6.16
+   },
+   {
+    "text": "uh the GPU the the CPU has to put together \nthe right data the right steps basically these  ",
+    "start": 1544.32,
+    "duration": 5.36
+   },
+   {
+    "text": "little job descriptions that it then eventually \noffloads and submits to the GPU and says here's  ",
+    "start": 1549.68,
+    "duration": 5.36
+   },
+   {
+    "text": "a bunch of crap go do it and I'll come back or \nyou tell me when you're done i'll read this later  ",
+    "start": 1555.04,
+    "duration": 6
+   },
+   {
+    "text": "um that's that's the really general way to \nthink about a GPU um the work the CPU does  ",
+    "start": 1561.04,
+    "duration": 5.6
+   },
+   {
+    "text": "in preparation for the GPU can be roughly thought \nof as this top function um there's it's a function  ",
+    "start": 1566.64,
+    "duration": 5.92
+   },
+   {
+    "text": "that takes in some sort of state um state of the \nworld some if you're doing rendering this might be  ",
+    "start": 1572.56,
+    "duration": 5.6
+   },
+   {
+    "text": "called the scene state you know it's what monsters \nare on the level where are they where's the camera  ",
+    "start": 1578.16,
+    "duration": 6.16
+   },
+   {
+    "text": "where's the player um what planet am I on you know \nlike that's the scene state that exists it brings  ",
+    "start": 1584.32,
+    "duration": 5.76
+   },
+   {
+    "text": "in the scene state and as a result it produces \nsort of three sets of values it produces a graph  ",
+    "start": 1590.08,
+    "duration": 5.04
+   },
+   {
+    "text": "so you get vertices and edges and it produces data \nattachments for that graph which nodes need which  ",
+    "start": 1595.12,
+    "duration": 4.8
+   },
+   {
+    "text": "access to what data um and that's a GPU um the \nrender the graph is just a graph it has vertices  ",
+    "start": 1599.92,
+    "duration": 7.04
+   },
+   {
+    "text": "edges and the vertices are operations right it's \nstuff like vertex shading fragment shading compute  ",
+    "start": 1606.96,
+    "duration": 5.52
+   },
+   {
+    "text": "shading um things like that edges are the data \ndependencies between the steps the vertex shader  ",
+    "start": 1612.48,
+    "duration": 5.12
+   },
+   {
+    "text": "is going to produce some sort of output that the \nfragment shader needs to bring in um or or um  ",
+    "start": 1617.6,
+    "duration": 5.12
+   },
+   {
+    "text": "the vertex shader needs the fragment shader needs \naccess to a certain texture things like that the  ",
+    "start": 1622.72,
+    "duration": 4.24
+   },
+   {
+    "text": "there's these edges that exist in the graph and \nthe data attachments are literally bite buffers um  ",
+    "start": 1626.96,
+    "duration": 6.32
+   },
+   {
+    "text": "historically you'd probably call these textures uh \nmore modern graphics APIs out there Vulcan Metal  ",
+    "start": 1633.28,
+    "duration": 6.48
+   },
+   {
+    "text": "and later Direct 3D they all tend to really just \ncall these buffers now because it's really just a  ",
+    "start": 1639.76,
+    "duration": 4.8
+   },
+   {
+    "text": "set of bytes sometimes the bytes have structure to \nthem they're rgba with dimensions and stride and  ",
+    "start": 1644.56,
+    "duration": 6.4
+   },
+   {
+    "text": "you have a texture but sometimes they're just \nbytes because you're just computing stuff um  ",
+    "start": 1650.96,
+    "duration": 4.56
+   },
+   {
+    "text": "so data is just bytes and therefore you could do \nwhatever you want with it so to test the CPU side  ",
+    "start": 1655.52,
+    "duration": 7.44
+   },
+   {
+    "text": "we have to apply that technique of isolating the \nside effects in this case the side effects are all  ",
+    "start": 1662.96,
+    "duration": 5.84
+   },
+   {
+    "text": "the API calls to the GPU itself in order to submit \nprepare and submit this workload and so what I was  ",
+    "start": 1668.8,
+    "duration": 6.88
+   },
+   {
+    "text": "what I ended up doing was creating an intermediary \nwhere we bring in the scene scene state we produce  ",
+    "start": 1675.68,
+    "duration": 6.8
+   },
+   {
+    "text": "the graph and the data and then I assert that the \ngraph has the right shape which I have a bunch of  ",
+    "start": 1682.48,
+    "duration": 5.36
+   },
+   {
+    "text": "experience with Terraform and the data is I do \nsnapshot testing bringing that back because it's  ",
+    "start": 1687.84,
+    "duration": 4.88
+   },
+   {
+    "text": "just bytes and so we're able to do some structured \nsort of snapshot verification on that and then  ",
+    "start": 1692.72,
+    "duration": 4.64
+   },
+   {
+    "text": "after that there's a small amount of simple \nuntested code which just translates the graph and  ",
+    "start": 1697.36,
+    "duration": 4.8
+   },
+   {
+    "text": "the data attachments into GPU API calls um that \nstuff never really changes i'm happy to keep it  ",
+    "start": 1702.16,
+    "duration": 5.6
+   },
+   {
+    "text": "untested until there's end toend tests and in this \nway we're able to test that given a certain scene  ",
+    "start": 1707.76,
+    "duration": 5.28
+   },
+   {
+    "text": "state we're producing the right workloads for the \nGPU but we're not sure the GPU is going to do the  ",
+    "start": 1713.04,
+    "duration": 4.48
+   },
+   {
+    "text": "right thing with that but that's this is still one \nbig part of the equation i mean this is 13 out of  ",
+    "start": 1717.52,
+    "duration": 4.96
+   },
+   {
+    "text": "the 15,000 lines of code that GOI does in order to \nrender a scene so um this is a big one then on the  ",
+    "start": 1722.48,
+    "duration": 7.36
+   },
+   {
+    "text": "GPU side it's visually much simpler gpus have no \naccess to disk they have no access to networking  ",
+    "start": 1729.84,
+    "duration": 6.88
+   },
+   {
+    "text": "they have no access to any other peripherals they \nonly have access to their own memory and so a GPU  ",
+    "start": 1736.72,
+    "duration": 5.52
+   },
+   {
+    "text": "by definition is pretty much just a pure function \nevaluator it has some sort of computation it has  ",
+    "start": 1742.24,
+    "duration": 5.36
+   },
+   {
+    "text": "data and it outputs data and that's something \nthat's really juicy to test really easy to test  ",
+    "start": 1747.6,
+    "duration": 5.12
+   },
+   {
+    "text": "but the funny thing about it is like I said \nthe hard part is actually like submitting the  ",
+    "start": 1752.72,
+    "duration": 3.76
+   },
+   {
+    "text": "workload um so the general idea with with the \nGPU side is I want to artificially construct  ",
+    "start": 1756.48,
+    "duration": 6.16
+   },
+   {
+    "text": "some set of input buffers that my pipeline is \ngoing to expect I'm going to ensure the output  ",
+    "start": 1762.64,
+    "duration": 5.04
+   },
+   {
+    "text": "buffers are CPU readable so instead of writing \nto a frame buffer that might never come back to  ",
+    "start": 1767.68,
+    "duration": 5.36
+   },
+   {
+    "text": "the CPU you know it's going to render this screen \ndon't render the screen render to this other CPU  ",
+    "start": 1773.04,
+    "duration": 4.4
+   },
+   {
+    "text": "readable memory I have then I submit actual \nGPU work we run unit tests on the CPU on the  ",
+    "start": 1777.44,
+    "duration": 5.2
+   },
+   {
+    "text": "CPU we're going to run unit tests for the GPU \non the GPU submit the actual GPU work and then  ",
+    "start": 1782.64,
+    "duration": 4.48
+   },
+   {
+    "text": "compare the output buffers just handwaving you \nknow snapshot testing actually parsing the data  ",
+    "start": 1787.12,
+    "duration": 4.56
+   },
+   {
+    "text": "whatever you want to do but compare the output \nin some way uh that's the general idea it's hard  ",
+    "start": 1791.68,
+    "duration": 5.68
+   },
+   {
+    "text": "right so in practice what I found and what I've \nreally only gotten to work well enough that I've  ",
+    "start": 1797.36,
+    "duration": 6.56
+   },
+   {
+    "text": "shipped it is full render passes with snapshot \ntesting what I do is I artificially create the  ",
+    "start": 1803.92,
+    "duration": 6.16
+   },
+   {
+    "text": "scene state usually a very small terminal like \na 2x2 terminal um I send it to the actual GPU i  ",
+    "start": 1810.08,
+    "duration": 5.76
+   },
+   {
+    "text": "get an image out and then I compare images and \nI expect pixel you know bite equivalent images  ",
+    "start": 1815.84,
+    "duration": 5.92
+   },
+   {
+    "text": "uh it sounds kind of like endto-end testing it \nis in a certain way i would say it's not quite a  ",
+    "start": 1821.76,
+    "duration": 5.04
+   },
+   {
+    "text": "unit test it's it's more of an integration test \num but it's very I I think it's it's it's still  ",
+    "start": 1826.8,
+    "duration": 6.24
+   },
+   {
+    "text": "a very robust powerful test for two reasons \none it's much faster so getting a window made  ",
+    "start": 1833.04,
+    "duration": 6
+   },
+   {
+    "text": "submitting GPU work grabbing a screenshot and \nand and uh and comparing it is is instant on  ",
+    "start": 1839.04,
+    "duration": 6.64
+   },
+   {
+    "text": "any modern computer uh it's really really fast and \nit is very robust you're in this case we're really  ",
+    "start": 1845.68,
+    "duration": 6.4
+   },
+   {
+    "text": "tightly controlling the input scene state we're \nrunning one render pass we're grabbing exactly  ",
+    "start": 1852.08,
+    "duration": 5.52
+   },
+   {
+    "text": "one frame of results out of the other side and \ncomparing against it we don't have to worry  ",
+    "start": 1857.6,
+    "duration": 4.56
+   },
+   {
+    "text": "about standard endto-end tests with timing and \nsynthesized inputs and you know window positions  ",
+    "start": 1862.16,
+    "duration": 6.24
+   },
+   {
+    "text": "and chroming and like all this other stuff around \nthe edges like we get exactly the image perfectly  ",
+    "start": 1868.4,
+    "duration": 5.12
+   },
+   {
+    "text": "cropped for what we're trying to compare and it's \na single frame so um it's very robust it works um  ",
+    "start": 1873.52,
+    "duration": 6.24
+   },
+   {
+    "text": "for the future I do want to test shaders and \nmore isolation and I've already done a bunch  ",
+    "start": 1879.76,
+    "duration": 5.28
+   },
+   {
+    "text": "of this i'm going to kind of go through a few of \nthe things I've done as proof of concepts and they  ",
+    "start": 1885.04,
+    "duration": 4.32
+   },
+   {
+    "text": "work but they all have these trade-offs I'm not \nquite happy with so I haven't actually shipped  ",
+    "start": 1889.36,
+    "duration": 3.84
+   },
+   {
+    "text": "this in any way so that's my disclaimer for this \nthat the proof of concepts all do work though um  ",
+    "start": 1893.2,
+    "duration": 4.4
+   },
+   {
+    "text": "so the full render pass obviously tests a full \nlike input to image um but individual shaders  ",
+    "start": 1897.6,
+    "duration": 5.76
+   },
+   {
+    "text": "themselves have quite a lot of complexity or \ncan have quite a lot of complexity there's  ",
+    "start": 1903.36,
+    "duration": 4
+   },
+   {
+    "text": "conditionals there's loops there's obvious edge \ncases that I see that I want to test in some way  ",
+    "start": 1907.36,
+    "duration": 5.04
+   },
+   {
+    "text": "um and it's sometimes hard to elicit those edge \ncases through an initial scene state or at least  ",
+    "start": 1912.4,
+    "duration": 7.2
+   },
+   {
+    "text": "to visualize them in a resulting output state so \nI want to get closer to a unit test with shaders  ",
+    "start": 1919.6,
+    "duration": 6.48
+   },
+   {
+    "text": "and so to do that I've been trying a variety \nof techniques um trying to figure out the best  ",
+    "start": 1926.08,
+    "duration": 4.08
+   },
+   {
+    "text": "way forward um again these are all things that I \nhaven't found a lot of people trying that much um  ",
+    "start": 1930.16,
+    "duration": 5.92
+   },
+   {
+    "text": "I'm not going to talk about each in detail because \nI'm still learning quite a bit about it um but I'm  ",
+    "start": 1936.08,
+    "duration": 3.52
+   },
+   {
+    "text": "going to just cover the highle ones people know \nmore details about this I'd love to hear about it  ",
+    "start": 1939.6,
+    "duration": 4.4
+   },
+   {
+    "text": "um but for example sort of just a couple concepts \num OpenGL I know a lot of people are hyped about  ",
+    "start": 1944,
+    "duration": 5.92
+   },
+   {
+    "text": "Vulcan and things like that but OpenGL still works \nopengl has this feature called transform feedback  ",
+    "start": 1949.92,
+    "duration": 6.16
+   },
+   {
+    "text": "and what it basically allows you to do is capture \nthe output of some shaders some types of shaders  ",
+    "start": 1956.08,
+    "duration": 5.04
+   },
+   {
+    "text": "not all of them into a CPU readable buffer it's \nactually a really nice API cuz you literally just  ",
+    "start": 1961.12,
+    "duration": 5.04
+   },
+   {
+    "text": "as strings say the variables that you want and it \njust grabs them and throws them in order into an  ",
+    "start": 1966.16,
+    "duration": 6.08
+   },
+   {
+    "text": "output buffer and that's perfect um I don't know \nwhat this was made for uh I don't know i've never  ",
+    "start": 1972.24,
+    "duration": 7.04
+   },
+   {
+    "text": "seen it i did a source graph search and things \nlike that i don't see it used as very few API  ",
+    "start": 1979.28,
+    "duration": 5.52
+   },
+   {
+    "text": "calls um it doesn't really exist in Vulcan so they \nyou know clearly there wasn't enough value to move  ",
+    "start": 1984.8,
+    "duration": 5.44
+   },
+   {
+    "text": "it move it forward but it is kind of perfect for \ntesting some kind of shaders and that's that's  ",
+    "start": 1990.24,
+    "duration": 4.4
+   },
+   {
+    "text": "an issue it only applies to some um on the metal \nside metal doesn't have transform shaders neither  ",
+    "start": 1994.64,
+    "duration": 5.52
+   },
+   {
+    "text": "does direct 3D so um what I found I've had to do \nthere is extract shared logic into compute shaders  ",
+    "start": 2000.16,
+    "duration": 6.16
+   },
+   {
+    "text": "so non-rendering just compute shaders um make each \nside just call the shared library and then run it  ",
+    "start": 2006.32,
+    "duration": 6.4
+   },
+   {
+    "text": "through a compute shader and kind of build my own \ntransferred feedback mechanism um that requires a  ",
+    "start": 2012.72,
+    "duration": 4.8
+   },
+   {
+    "text": "lot more code that requires code restructuring of \nGPU code which you know standard for testing but  ",
+    "start": 2017.52,
+    "duration": 4.64
+   },
+   {
+    "text": "isn't great um and uh it works that that's the \nnice thing about that is that works for every  ",
+    "start": 2022.16,
+    "duration": 4.96
+   },
+   {
+    "text": "kind of shader no matter what um but you have to \nbe able to extract it into a compute uh shader  ",
+    "start": 2027.12,
+    "duration": 4.48
+   },
+   {
+    "text": "which I've never found you can't do so um there's \na lot of promise here i unfortunately just didn't  ",
+    "start": 2031.6,
+    "duration": 4.16
+   },
+   {
+    "text": "get to a production state of the future site so \nI don't know um hopefully one day I could blog or  ",
+    "start": 2035.76,
+    "duration": 4.8
+   },
+   {
+    "text": "talk about it and have it all figured out uh but \nthe I think the result of this is I feel confident  ",
+    "start": 2040.56,
+    "duration": 5.44
+   },
+   {
+    "text": "that we're now able to test our renderers um the \nfull render pass thing I have is very robust and  ",
+    "start": 2046,
+    "duration": 5.2
+   },
+   {
+    "text": "fast and uh you don't actually need a GPU like \nhardware to do it because you could run it against  ",
+    "start": 2051.2,
+    "duration": 4.32
+   },
+   {
+    "text": "software drivers we don't we assume we could \nassume the drivers work that we're not trying  ",
+    "start": 2055.52,
+    "duration": 3.68
+   },
+   {
+    "text": "to verify drivers here um so just run it against \nsoftware drivers and again we're just running one  ",
+    "start": 2059.2,
+    "duration": 4.72
+   },
+   {
+    "text": "frame so it's super fast um and uh yeah it's it's \ninteresting and I think it highlights snapshot  ",
+    "start": 2063.92,
+    "duration": 6.4
+   },
+   {
+    "text": "and isolate uh isolating side effects really well \nokay the last sort of topic I want to talk about  ",
+    "start": 2070.32,
+    "duration": 7.2
+   },
+   {
+    "text": "is VM testing there are some things that do end up \nrequiring this specifically to test those yellow  ",
+    "start": 2077.52,
+    "duration": 6.32
+   },
+   {
+    "text": "boxes that I had earlier the only way to really \ndo it is to really make it happen and the only  ",
+    "start": 2083.84,
+    "duration": 5.12
+   },
+   {
+    "text": "way to simulate things like keyboard and mouse and \nother types of events is through things like VMs  ",
+    "start": 2088.96,
+    "duration": 5.6
+   },
+   {
+    "text": "um not just keyboard or mouse right this is \nalso network failures stuff that Antithesis is  ",
+    "start": 2094.56,
+    "duration": 3.84
+   },
+   {
+    "text": "really good at um disk failures things like that \nit's it's sort of best done through a hypervisor  ",
+    "start": 2098.4,
+    "duration": 4.8
+   },
+   {
+    "text": "layer uh I'm going to apologize here because we're \ngoing to mention Nicks [Applause] and I I know  ",
+    "start": 2103.2,
+    "duration": 12.4
+   },
+   {
+    "text": "a lot of people feel that Nick's enthusiasm is \npretty exhausting and don't want to hear about it  ",
+    "start": 2115.6,
+    "duration": 6.96
+   },
+   {
+    "text": "uh so I am sorry uh in my defense I feel pretty \nconfident that I have a good grasp about dev  ",
+    "start": 2122.56,
+    "duration": 11.04
+   },
+   {
+    "text": "test environments virtualization containerization \nlike it was my whole career for like 15 years and  ",
+    "start": 2133.6,
+    "duration": 6.16
+   },
+   {
+    "text": "I don't know any other technology that could \nachieve what I'm about to show you very well  ",
+    "start": 2139.76,
+    "duration": 5.28
+   },
+   {
+    "text": "so I'm going to use Nyx and I'm gonna and and \nI'm sorry but but not sorry at the same time  ",
+    "start": 2145.04,
+    "duration": 6.72
+   },
+   {
+    "text": "um okay so let's first talk about VM testing \nwithout the next part okay um so if you're like  ",
+    "start": 2151.76,
+    "duration": 7.04
+   },
+   {
+    "text": "having an emotional reaction we'll start here \nto Okay uh there are some things like I said  ",
+    "start": 2158.8,
+    "duration": 6.8
+   },
+   {
+    "text": "that just require an end toend test and VMs are \nthe best uh for that you can maybe get away with  ",
+    "start": 2165.6,
+    "duration": 6.48
+   },
+   {
+    "text": "containers but I'm just use them interchangeably \nif you want but in this case I'm going to keep  ",
+    "start": 2172.08,
+    "duration": 3.68
+   },
+   {
+    "text": "keep using the word VM uh VM testing lets you \nmodel really complex pretty much arbitrarily  ",
+    "start": 2175.76,
+    "duration": 6.16
+   },
+   {
+    "text": "complex states of the world um you know \nspecific kernel software versions specifically  ",
+    "start": 2181.92,
+    "duration": 4.64
+   },
+   {
+    "text": "the interplay between those um for me on the \ndesktop side it lets me simulate different local  ",
+    "start": 2186.56,
+    "duration": 6.48
+   },
+   {
+    "text": "um different keyboard layouts excuse me things \nlike that and uh you you sometimes just need them  ",
+    "start": 2193.04,
+    "duration": 5.28
+   },
+   {
+    "text": "so the idea is that you spin up you know a full \nVM you actually run software synthesize events and  ",
+    "start": 2198.32,
+    "duration": 5.92
+   },
+   {
+    "text": "then somehow assert that what you wanted to happen \nhappened that's usually through screenshots or SSH  ",
+    "start": 2204.24,
+    "duration": 6
+   },
+   {
+    "text": "commands you know SSH commands would be like this \nprocess is running this file exists this file has  ",
+    "start": 2210.24,
+    "duration": 4.56
+   },
+   {
+    "text": "this contents whatever but those are usually the \ntwo mechanisms you do it okay now we bring in the  ",
+    "start": 2214.8,
+    "duration": 5.84
+   },
+   {
+    "text": "Nyx why do we have to bring in the Nyx i'm glad we \ncould read this actually um so we I'm bringing in  ",
+    "start": 2220.64,
+    "duration": 6
+   },
+   {
+    "text": "Nyx because Nyx provides a full firstparty testing \nframework that has access to Nyx and these three  ",
+    "start": 2226.64,
+    "duration": 6.8
+   },
+   {
+    "text": "properties are really important because um \nfirst party it's Nyx actually uses this to  ",
+    "start": 2233.44,
+    "duration": 4.64
+   },
+   {
+    "text": "test Nyx itself and so it's not going away it's \nrunning every day it's running right now there's  ",
+    "start": 2238.08,
+    "duration": 4.88
+   },
+   {
+    "text": "thousands of jobs queued up right now um by the \nNyx project in order to run these types of tests  ",
+    "start": 2242.96,
+    "duration": 5.36
+   },
+   {
+    "text": "second it's a it's an actual test framework it \ndoesn't just define how to spin up a VM it has  ",
+    "start": 2248.32,
+    "duration": 4.88
+   },
+   {
+    "text": "a full API for writing tests and asserting they \npass um and that's important because it's not just  ",
+    "start": 2253.2,
+    "duration": 6
+   },
+   {
+    "text": "like run a Docker image or something like Docker \nprovides the runtime for a container but it's not  ",
+    "start": 2259.2,
+    "duration": 5.2
+   },
+   {
+    "text": "going to give you any of the tools to actually \ntest in that case this is giving you both sides  ",
+    "start": 2264.4,
+    "duration": 3.68
+   },
+   {
+    "text": "of the equation and then third oop sorry go back \none since it is powered by Nyx this is a benefit  ",
+    "start": 2268.08,
+    "duration": 7.6
+   },
+   {
+    "text": "because you get full access well the language is \nprobably a detriment i'm going to be honest um  ",
+    "start": 2275.68,
+    "duration": 4.32
+   },
+   {
+    "text": "but the the access to Nyx packages is is a benefit \nbecause you get access to basically every version  ",
+    "start": 2280,
+    "duration": 6.96
+   },
+   {
+    "text": "of every piece of semi-popular software that has \nexisted for the past decades um and this is really  ",
+    "start": 2286.96,
+    "duration": 6.96
+   },
+   {
+    "text": "important because you could pin specific versions \nof everything down to kernel libby everything um  ",
+    "start": 2293.92,
+    "duration": 6.32
+   },
+   {
+    "text": "so this is the only way I found when the most \nannoying desktop users of all time Debian users  ",
+    "start": 2300.24,
+    "duration": 6.96
+   },
+   {
+    "text": "um bring an ancient version of long-term support \nsoftware and say \"This thing doesn't work.\" This  ",
+    "start": 2307.2,
+    "duration": 6.48
+   },
+   {
+    "text": "is the only way I've been able to actually verify \nit works um so let's take a look at what this  ",
+    "start": 2313.68,
+    "duration": 5.6
+   },
+   {
+    "text": "looks like um the first step for any VM test is \nactually define the machine um I put optional  ",
+    "start": 2319.28,
+    "duration": 5.52
+   },
+   {
+    "text": "pluralization because Nyx lets you define multiple \nmachines and do networking between them we're not  ",
+    "start": 2324.8,
+    "duration": 4.24
+   },
+   {
+    "text": "going to talk about that that's like a whole talk \nit's probably like a whole degree um for machine  ",
+    "start": 2329.04,
+    "duration": 5.52
+   },
+   {
+    "text": "configuration it's just and these air quotes \nare doing a lot of work um it is just a Nyx OS  ",
+    "start": 2334.56,
+    "duration": 6.56
+   },
+   {
+    "text": "configuration um you could put anything in there \nthat you would configure a full Nyx installation  ",
+    "start": 2341.12,
+    "duration": 5.68
+   },
+   {
+    "text": "with so that means like I said that means anything \nkernels drivers uh users packages everything uh  ",
+    "start": 2346.8,
+    "duration": 7.76
+   },
+   {
+    "text": "step two is actually defining the tests uh the the \ntests are written in Python they're not written in  ",
+    "start": 2354.56,
+    "duration": 4.88
+   },
+   {
+    "text": "Nyx so you actually put a string or embed a file \nwith your tests here and Nyx gives you this full  ",
+    "start": 2359.44,
+    "duration": 5.92
+   },
+   {
+    "text": "Python API that lets you gives you some nice \nhighle stuff like waiting for systemd units  ",
+    "start": 2365.36,
+    "duration": 4.96
+   },
+   {
+    "text": "since Nyx OS uses systemd um actually you could \neven do OCR you could wait for certain text to  ",
+    "start": 2370.32,
+    "duration": 5.44
+   },
+   {
+    "text": "appear on the screen and it just handles that for \nyou um and it's just Python and one of the things  ",
+    "start": 2375.76,
+    "duration": 5.12
+   },
+   {
+    "text": "you get out of this is you actually can access \na ripple so you could have the VM and just use  ",
+    "start": 2380.88,
+    "duration": 4
+   },
+   {
+    "text": "the ripple to be playing around with your tests \nso that's good we in this case we're defining a  ",
+    "start": 2384.88,
+    "duration": 5.52
+   },
+   {
+    "text": "test that the Alice user I forgot to mention this \nthe previous one we installed Firefox for Alice  ",
+    "start": 2390.4,
+    "duration": 4.48
+   },
+   {
+    "text": "um the Alice user has Firefox and Root does not \nhave Firefox obviously a toy example but you could  ",
+    "start": 2394.88,
+    "duration": 5.04
+   },
+   {
+    "text": "do anything here and then step three is you have \nto run them um again handwaving going on here as  ",
+    "start": 2399.92,
+    "duration": 7.12
+   },
+   {
+    "text": "you have to do whenever you talk about Nix um but \nthere uh basically the important thing is you have  ",
+    "start": 2407.04,
+    "duration": 4.4
+   },
+   {
+    "text": "a mechanism built in to the framework runtime \nto run the tests to get a ripple to debug the  ",
+    "start": 2411.44,
+    "duration": 7.52
+   },
+   {
+    "text": "tests to develop the tests uh to run a single \ntest everything is sort of like there for you  ",
+    "start": 2418.96,
+    "duration": 5.84
+   },
+   {
+    "text": "uh within a single command of some sort and \nso this is just a full endto-end thing in  ",
+    "start": 2424.8,
+    "duration": 6.48
+   },
+   {
+    "text": "order to handle VM tests and like I said I just \nhaven't found any other thing that's focused  ",
+    "start": 2431.28,
+    "duration": 7.36
+   },
+   {
+    "text": "on providing this level of flexibility with \na focus on testing right we there's tons of  ",
+    "start": 2438.64,
+    "duration": 5.36
+   },
+   {
+    "text": "frameworks i I built some of them to spin \nup machines spin up VMs um but not to just  ",
+    "start": 2444,
+    "duration": 5.44
+   },
+   {
+    "text": "complete the endto-end part of it uh in practice \nwhat am I actually using NixosVMs for and again  ",
+    "start": 2449.44,
+    "duration": 7.04
+   },
+   {
+    "text": "stuff you really can't test without a full sandbox \nenvironment um the thing that really triggered me  ",
+    "start": 2456.48,
+    "duration": 4.48
+   },
+   {
+    "text": "the thing that really made me do this was uh input \nmethods uh I'm a fairly calm person but input  ",
+    "start": 2460.96,
+    "duration": 7.68
+   },
+   {
+    "text": "input methods on Linux made me pound the table a \nfew times um for those that don't know an input  ",
+    "start": 2468.64,
+    "duration": 6.4
+   },
+   {
+    "text": "method is basically any sort of uh how you input \nsort of certain Asian languages emoji keyboards  ",
+    "start": 2475.04,
+    "duration": 5.68
+   },
+   {
+    "text": "are an input method it's it's the ability to \ninput any character that's not represented  ",
+    "start": 2480.72,
+    "duration": 3.92
+   },
+   {
+    "text": "on your physical keyboard is an input method um \nhandwriting as well as an input method um on Linux  ",
+    "start": 2484.64,
+    "duration": 6.24
+   },
+   {
+    "text": "the input method the input method framework \nthe windowing system/compositor they're all  ",
+    "start": 2490.88,
+    "duration": 6.32
+   },
+   {
+    "text": "developed by different people and this is where I \nthink the the the struggles of Linux really shine  ",
+    "start": 2497.2,
+    "duration": 4.64
+   },
+   {
+    "text": "because because of this very specific versions of \ndifferent things just behave wildly differently  ",
+    "start": 2501.84,
+    "duration": 5.92
+   },
+   {
+    "text": "um and it it drove me crazy so I needed to use \nVM testing to test input methods that's that's  ",
+    "start": 2507.76,
+    "duration": 6.4
+   },
+   {
+    "text": "uh I love Linux i use Nixos but that's in contrast \nto something like Apple where you could really  ",
+    "start": 2514.16,
+    "duration": 4.24
+   },
+   {
+    "text": "clearly tell there's some vertical mandate that \nall these things must work together in lock step  ",
+    "start": 2518.4,
+    "duration": 5.28
+   },
+   {
+    "text": "so much easier as an app developer but you know \nit's what I have to work with um and then there's  ",
+    "start": 2523.68,
+    "duration": 5.6
+   },
+   {
+    "text": "other stuff sort of desktop integrations making \nsure that open and ghosty appears on rightclick  ",
+    "start": 2529.28,
+    "duration": 4.16
+   },
+   {
+    "text": "how can you possibly test that without actually \nlike taking a screenshot and right clicking and  ",
+    "start": 2533.44,
+    "duration": 3.84
+   },
+   {
+    "text": "taking a screenshot um these are things that \nalso just break constantly in Linux with various  ",
+    "start": 2537.28,
+    "duration": 5.76
+   },
+   {
+    "text": "version upgrades so perfect for VMs um there's a \nlot of complaining about Linux up here but it's  ",
+    "start": 2543.04,
+    "duration": 5.04
+   },
+   {
+    "text": "just like this is the work you have to do to make \nin my opinion a stable desktop uh app experience  ",
+    "start": 2548.08,
+    "duration": 4.8
+   },
+   {
+    "text": "for for desktop Linux uh I'm just going to put \nthis here for later you know take a picture or  ",
+    "start": 2552.88,
+    "duration": 5.2
+   },
+   {
+    "text": "just download the slides later here are resources \nwhere you could actually learn a lot more about  ",
+    "start": 2558.08,
+    "duration": 4
+   },
+   {
+    "text": "VM testing it's extremely powerful uh but like \neverything in Nyx the learning curve is like a  ",
+    "start": 2562.08,
+    "duration": 5.2
+   },
+   {
+    "text": "sheer vertical cliff um so you know if you want \nto traverse the wall from Game of Thrones then  ",
+    "start": 2567.28,
+    "duration": 5.76
+   },
+   {
+    "text": "this is uh the resources that you're going to \nneed to use i think the benefit is the payoff  ",
+    "start": 2573.04,
+    "duration": 5.52
+   },
+   {
+    "text": "from doing this for the right type of uh testing \nthat you need there's nothing that compares uh  ",
+    "start": 2578.56,
+    "duration": 7.28
+   },
+   {
+    "text": "and so that's it thank you i know we only covered \nfive topics here um but it I think it was a lot  ",
+    "start": 2585.84,
+    "duration": 6.48
+   },
+   {
+    "text": "uh I most importantly again if you got nothing \nelse out of it isolating side effects is a  ",
+    "start": 2592.32,
+    "duration": 4.64
+   },
+   {
+    "text": "super powerful technique and I wanted to \nshow multiple examples of that and that's  ",
+    "start": 2596.96,
+    "duration": 4.16
+   },
+   {
+    "text": "that's what I tried to do and if you want more \nsee the go for con talk from 2017 so thank you",
+    "start": 2601.12,
+    "duration": 8.96
+   },
+   {
+    "text": "[Music]",
+    "start": 2610.08,
+    "duration": 0.405
+   }
+  ]
+ }
+]

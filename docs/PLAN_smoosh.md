@@ -53,9 +53,10 @@ produces a `t.Log` warning.
 
 ## Tests to add
 
-- Regression fixtures built from `rick.json`, `geekom_ai_max.json` and
-  `more_advanced_testing.json` (currently untracked in the repo root; move them
-  to `testdata/` as segment lists).
+- A regression fixture built from `more_advanced_testing.json`, now
+  `testdata/more_advanced_testing.json`. Fixtures from `rick.json` and
+  `geekom_ai_max.json` were dropped: `test_transcript.json` and synthetic tests
+  cover the same cases, and `rick.json` is full song lyrics.
 - No output contains `\n` other than paragraph breaks, and none contains NBSP
   or double spaces.
 - Unpunctuated input still gets paragraphs, and no paragraph exceeds a set

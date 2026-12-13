@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -19,11 +20,17 @@ type testTranscriptJSON struct {
 	} `json:"transcripts"`
 }
 
-// loadTestTranscript loads and converts the test transcript JSON to a Transcript
+// loadTestTranscript loads the default test transcript.
 func loadTestTranscript(t *testing.T) *TranscriptRaw {
 	t.Helper()
+	return loadFixture(t, "test_transcript.json")
+}
 
-	testDataPath := filepath.Join("testdata", "test_transcript.json")
+// loadFixture loads a segment-list fixture from testdata.
+func loadFixture(t *testing.T, name string) *TranscriptRaw {
+	t.Helper()
+
+	testDataPath := filepath.Join("testdata", name)
 	data, err := os.ReadFile(testDataPath)
 	if err != nil {
 		t.Fatalf("Failed to read test transcript: %v", err)
@@ -93,7 +100,7 @@ func TestProcessTranscript(t *testing.T) {
 		if trimmed == "" {
 			continue
 		}
-		if !strings.Contains(result.Text, trimmed) {
+		if !containsWords(result.Text, trimmed) {
 			t.Errorf("ProcessTranscript() smooshed text missing entry %d: %q", i, trimmed)
 		}
 	}
@@ -182,7 +189,7 @@ func TestProcessTranscript_OffsetAlignment(t *testing.T) {
 		// The text at this offset should start with the original entry's text (trimmed)
 		// ProcessTranscript trims whitespace from entries
 		expectedText := strings.TrimSpace(originalEntry.Text)
-		if !strings.HasPrefix(remainingText, expectedText) {
+		if !startsWithWords(remainingText, expectedText) {
 			// Show context for debugging
 			contextLen := min(len(remainingText), len(expectedText)+50)
 			t.Errorf("Index entry %d (timestamp=%.3f, offset=%d): text mismatch\n"+
@@ -213,7 +220,7 @@ func TestProcessTranscript_OffsetAlignment(t *testing.T) {
 		trimmed := strings.TrimSpace(entry.Text)
 		if trimmed != "" {
 			totalOriginalTextLen += len(trimmed)
-			if !strings.Contains(result.Text, trimmed) {
+			if !containsWords(result.Text, trimmed) {
 				t.Errorf("Smooshed text missing original entry: %q", trimmed)
 			}
 		}
@@ -360,7 +367,7 @@ func TestProcessTranscript_WordAlignment(t *testing.T) {
 		remaining := result.Text[idx.Offset:]
 
 		// The text should start with the expected (trimmed) text
-		if !strings.HasPrefix(remaining, expectedText) {
+		if !startsWithWords(remaining, expectedText) {
 			contextLen := min(len(remaining), len(expectedText)+30)
 			t.Errorf("Index %d (timestamp=%.3f, offset=%d):\n"+
 				"  Expected to start with: %q\n"+
@@ -399,4 +406,18 @@ func TestProcessTranscript_WordAlignment(t *testing.T) {
 	}
 
 	t.Logf("Word alignment validation passed for %d entries", len(result.Indexes))
+}
+
+// containsWords reports whether text holds want's words consecutively, however
+// the whitespace between them (spaces or paragraph breaks) was rewritten.
+func containsWords(text, want string) bool {
+	return strings.Contains(" "+strings.Join(strings.Fields(text), " ")+" ",
+		" "+strings.Join(strings.Fields(want), " ")+" ")
+}
+
+// startsWithWords reports whether text begins with want's words.
+func startsWithWords(text, want string) bool {
+	w := strings.Fields(want)
+	got := strings.Fields(text[:min(len(text), len(want)+len(w)+2)])
+	return len(got) >= len(w) && slices.Equal(got[:len(w)], w)
 }

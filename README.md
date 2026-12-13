@@ -126,10 +126,22 @@ auto-generated one.
 
 ### Paragraphs
 
-`ProcessTranscript` starts a new paragraph after a segment that ends a sentence
-(`.`, `?` or `!`) when either the next segment starts more than `ParagraphGap`
-seconds later (default 3) or two sentences have passed since the last break.
-Transcripts without punctuation therefore come out as a single paragraph.
+`ProcessTranscript` collapses all whitespace inside each segment, including
+line breaks and non-breaking spaces, to single spaces. It joins the segments
+into one text and then splits that text into paragraphs, wherever the segment
+boundaries fall:
+
+- at the sentence end (`.`, `?` or `!`, then any closing quote or bracket)
+  closest to `ParagraphTarget` bytes (default 600);
+- if no sentence end is in reach, at the segment boundary after the longest
+  pause, if that pause is at least `ParagraphGap` seconds (default 2);
+- otherwise at the segment boundary closest to `ParagraphTarget`.
+
+A pause is estimated as the start-to-start gap minus the time the previous
+segment's text takes to say at the transcript's median rate, because YouTube's
+cue durations overlap. No paragraph is longer than `ParagraphMax` bytes
+(default 1200) unless a single word is, and text shorter than that is not
+split. Each index offset points at its segment's first word.
 
 ## Testing
 
