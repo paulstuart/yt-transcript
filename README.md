@@ -1,168 +1,143 @@
 # yt-transcript
 
-A Go library and CLI tool for fetching and processing YouTube video transcripts.
+A Go library and CLI for fetching YouTube transcripts as readable text.
 
-This is effectively a wrapper around a github.com/horiagug/youtube-transcript-api-go,
-with the sole focus on returning text that is immediately useful, as youtube's transcript
-data is chunked in a way that make it challenging to work with as a full text document.
+YouTube returns transcripts as short caption segments, which are awkward to
+work with as a document. This package fetches a video's captions and joins
+them into "smooshed" text with paragraph breaks, plus an index that maps
+positions in the text back to timestamps in the video. It has its own
+Innertube fetcher and no third-party dependency for fetching.
 
-## Features
-
-- Fetch YouTube video transcripts by video ID or URL
-- Support for multiple languages
-- Process transcripts into readable "smooshed" text with time-indexed offsets
-- Clean and idiomatic Go API
-- CLI tool for quick transcript retrieval
+See [docs/GOAL.md](docs/GOAL.md) for the wider pipeline this is step one of.
 
 ## Installation
-
-### As a Library
-
-```bash
-go get github.com/paulstuart/yt-transcript
-```
-
-### As a CLI Tool
 
 ```bash
 go install github.com/paulstuart/yt-transcript/cmd/yttranscript@latest
 ```
 
-## Usage
+As a library:
 
-### Library Usage
+```bash
+go get github.com/paulstuart/yt-transcript
+```
+
+## yttranscript: one video
+
+Writes JSON to stdout (or to `-filename`). Errors go to stderr.
+
+```bash
+yttranscript -video dQw4w9WgXcQ                      # smooshed text, metadata, index
+yttranscript -video "https://youtu.be/dQw4w9WgXcQ"   # URLs work too
+yttranscript -video dQw4w9WgXcQ -lang es             # another language
+yttranscript -video dQw4w9WgXcQ -raw                 # raw caption segments
+yttranscript -video dQw4w9WgXcQ -indent -filename rick.json
+```
+
+| Flag        | Default | Meaning                                          |
+| ----------- | ------- | ------------------------------------------------ |
+| `-video`    |         | Video ID or URL (required)                       |
+| `-lang`     | `en`    | Transcript language code                         |
+| `-raw`      | false   | Output the raw segments instead of smooshed text |
+| `-indent`   | false   | Indent the JSON output                           |
+| `-filename` | stdout  | Write the output to this file                    |
+| `-timeout`  | 10      | Timeout for the whole fetch, in seconds          |
+
+Set `YTT_DEBUG=1` to dump HTTP requests and responses to stderr.
+
+### Output
+
+```json
+{
+  "Info": {
+    "VideoID": "dQw4w9WgXcQ",
+    "VideoTitle": "",
+    "Language": "English",
+    "LanguageCode": "en",
+    "IsGenerated": false,
+    "IsTranslatable": true
+  },
+  "Smooshed": {
+    "text": "...",
+    "indexes": [{ "timestamp": 0.08, "offset": 0 }]
+  }
+}
+```
+
+Each index entry marks where a caption segment starts in `text`. `offset` is a
+**byte** offset into the UTF-8 text, not a character offset, so Python and
+JavaScript consumers need to index the encoded bytes. `VideoTitle` is not
+currently filled in.
+
+With `-raw`, the output is a `TranscriptRaw`: the same metadata fields plus
+`Lines`, a list of `{ "text", "start", "duration" }` segments.
+
+## Channel tools
+
+Two more commands collect transcripts for a whole channel into a SQLite
+database (`channels.db` by default). Both take a channel ID (`UCxxx`), handle
+(`@name`) or URL, and log to stderr.
+
+```bash
+go run ./cmd/channels @somechannel      # record the channel's videos
+go run ./cmd/transcripts @somechannel   # fetch transcripts for them, in batches
+```
+
+`transcripts` fetches `-batch` videos per run (default 10), waiting `-delay`
+(default 10s) plus up to `-jitter` (default 3s) between fetches to avoid rate
+limits. Run either command with `-h` for all flags.
+
+## Library usage
 
 ```go
 package main
 
 import (
-    "context"
-    "fmt"
-    "log"
+	"fmt"
+	"log"
 
-    "github.com/paulstuart/yt-transcript"
+	yttranscript "github.com/paulstuart/yt-transcript"
 )
 
 func main() {
-    // Create a new client
-    client := yttranscript.NewClient()
+	client := yttranscript.NewClient(10) // timeout in seconds
 
-    // Fetch transcript (supports video ID or full URL)
-    result, err := client.FetchTranscript("dQw4w9WgXcQ", &yttranscript.TranscriptConfig{
-        Lang: "en",
-    })
-    if err != nil {
-        log.Fatal(err)
-    }
+	result, err := client.FetchTranscript("dQw4w9WgXcQ",
+		&yttranscript.TranscriptConfig{Lang: "en"})
+	if err != nil {
+		log.Fatal(err)
+	}
 
-    fmt.Println(result.Smooshed.Text)
+	fmt.Println(result.Smooshed.Text)
 }
 ```
 
-### CLI Usage
+- `NewClient(timeoutSeconds int) *Client`
+- `(*Client) FetchTranscript(videoID, config) (*TranscriptResult, error)`
+  fetches and smooshes a transcript.
+- `(*Client) FetchRawTranscript(videoID, config) (*TranscriptRaw, error)`
+  fetches without smooshing.
+- `ProcessTranscript(*TranscriptRaw) (*Smooshed, error)` smooshes a transcript
+  you already have.
 
-Fetch a transcript in plain text format:
+`videoID` accepts a plain ID, a watch URL or a `youtu.be` URL. A nil `config`
+means English. When several tracks match, a manual track is preferred over an
+auto-generated one.
 
-```bash
-yttranscript -video dQw4w9WgXcQ
-```
+### Paragraphs
 
-Fetch with a different language:
-
-```bash
-yttranscript -video dQw4w9WgXcQ -lang es
-```
-
-Get smooshed text output:
-
-```bash
-yttranscript -video dQw4w9WgXcQ -smoosh
-```
-
-Output as JSON:
-
-```bash
-yttranscript -video dQw4w9WgXcQ -format json
-```
-
-Smooshed output as JSON:
-
-```bash
-yttranscript -video dQw4w9WgXcQ -smoosh -format json
-```
-
-## API Reference
-
-### Client
-
-#### `NewClient() *Client`
-
-Creates a new YouTube transcript client.
-
-#### `FetchTranscript(videoID string, config *TranscriptConfig) (*TranscriptResult, error)`
-
-Fetches the transcript for a YouTube video. The `videoID` parameter accepts:
-
-- Plain video IDs: `dQw4w9WgXcQ`
-- Full URLs: `https://www.youtube.com/watch?v=dQw4w9WgXcQ`
-- Short URLs: `https://youtu.be/dQw4w9WgXcQ`
-
-### ProcessTranscript
-
-#### `ProcessTranscript(ctx context.Context, channelID, videoID string, transcript *Transcript) (*Smooshed, error)`
-
-Processes a raw transcript into a "smooshed" text format with an index for time-based navigation. The smooshed format:
-
-- Combines transcript chunks into readable paragraphs
-- Maintains a timestamp index for seeking to specific times
-- Provides offset information for each text segment
-
-### Types
-
-#### `TranscriptConfig`
-
-- `Lang string` - Language code (e.g., "en", "es", "fr")
-
-#### `TranscriptResult`
-
-- `VideoID string` - YouTube video ID
-- `VideoTitle string` - Video title
-- `Transcripts []TranscriptResponse` - Transcript segments
-
-#### `TranscriptResponse`
-
-- `Text string` - Transcript text
-- `Duration float64` - Segment duration in seconds
-- `Offset float64` - Start time in seconds
-- `Lang string` - Language code
-
-#### `Smooshed`
-
-- `VideoId string` - YouTube video ID
-- `Channel string` - Channel ID
-- `Text string` - Combined readable text
-- `Index []IndexEntry` - Time-based index
+`ProcessTranscript` starts a new paragraph after a segment that ends a sentence
+(`.`, `?` or `!`) when either the next segment starts more than `ParagraphGap`
+seconds later (default 3) or two sentences have passed since the last break.
+Transcripts without punctuation therefore come out as a single paragraph.
 
 ## Testing
 
-Run all tests:
-
 ```bash
-go test ./...
-```
-
-Run tests with integration tests (requires internet):
-
-```bash
-go test -v ./...
-```
-
-Run only unit tests (skip integration):
-
-```bash
-go test -v -short ./...
+go test -short ./...   # unit tests only
+go test ./...          # also runs integration tests against YouTube
 ```
 
 ## License
 
-See LICENSE file for details.
+See LICENSE.
