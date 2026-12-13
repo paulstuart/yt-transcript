@@ -10,7 +10,7 @@
 bin/
 
 # Binaries
-yttranscript
+/yttranscript
 
 # Test binary, built with `go test -c`
 *.test
