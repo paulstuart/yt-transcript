@@ -42,32 +42,11 @@ of estimated ones. Write the parsers against real files, not from memory.
   cron, timers or processes as of 2026-12-13). nzxt and pauls-mac-mini, both on
   the tailnet, haven't been checked for scheduled YouTube jobs.
 
-## Next step: capture over the phone's hotspot
+## Next step: capture real files from another network
 
-This machine (pstuart-MME2S) uses wired Ethernet (`eno1`); Wi-Fi is
-`wlp195s0`. Ethernet must be off during the test, or traffic (IPv6 especially)
-still leaves from home.
-
-1. Get a current yt-dlp. The apt one (2026.03.17) is too old. Download the
-   `yt-dlp` release file and check it against the release's `SHA2-256SUMS`.
-2. The user connects Wi-Fi to the phone hotspot.
-3. With the user's OK: `nmcli dev disconnect eno1`. Check that
-   `ip route get 1.1.1.1` and `ip -6 route get 2001:4860:4860::8888` both go
-   via `wlp195s0`. The Claude Code session and Tailscale drop briefly.
-4. Fetch, pausing between videos:
-
-   ```sh
-   yt-dlp --skip-download --write-auto-subs --write-subs --sub-langs en \
-     --sub-format json3 -o "%(id)s.%(ext)s" "https://www.youtube.com/watch?v=<id>"
-   ```
-
-   - `sGvtNlQ6sFs`: auto-generated captions. If it works, fetch `srv3` too.
-   - `MqC3tudPH6w`: manual captions.
-5. `nmcli dev connect eno1`.
-6. Copy the files into `testdata/`.
-
-If the hotspot is blocked too, YouTube is blocking more than the home IP, and
-the plan needs rethinking.
+Follow [Test_YT_Access.md](Test_YT_Access.md). It tests access step by step
+on the T-Mobile Home Internet backup line or the phone hotspot, and saves
+`json3` and `srv3` files when access works.
 
 ## After the files arrive
 
