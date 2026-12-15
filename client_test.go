@@ -44,6 +44,18 @@ func TestExtractVideoID(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name:    "YouTube Shorts URL",
+			input:   "https://www.youtube.com/shorts/msh1mcQhMTQ",
+			want:    "msh1mcQhMTQ",
+			wantErr: false,
+		},
+		{
+			name:    "YouTube Shorts URL with query params",
+			input:   "https://www.youtube.com/shorts/msh1mcQhMTQ?feature=share",
+			want:    "msh1mcQhMTQ",
+			wantErr: false,
+		},
+		{
 			name:    "Invalid - too short",
 			input:   "short",
 			want:    "",

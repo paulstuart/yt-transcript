@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httputil"
+	neturl "net/url"
 	"os"
 	"regexp"
 	"strings"
@@ -119,22 +120,77 @@ func extractVisitorData(pageHTML string) string {
 	return m[1]
 }
 
-// fetchCaptionTracks calls the Innertube player API and returns available caption tracks.
-// The ANDROID_VR client is used because it returns caption URLs without the exp=xpe
-// experiment flag in their sparams. That flag enables po_token enforcement on the
-// timedtext server, causing it to silently return an empty 200 response for
-// non-browser requests. ANDROID_VR is exempt from this enforcement.
+// innertubeClient identifies a YouTube app to the Innertube player API.
+// YouTube treats clients differently: some get "Sign in to confirm you're not
+// a bot", and some get caption URLs carrying the exp=xpe experiment flag,
+// which makes the timedtext server return an empty 200 unless the request has
+// a po_token. Settings come from yt-dlp (yt_dlp/extractor/youtube/_base.py).
+type innertubeClient struct {
+	name      string         // clientName in the request context
+	version   string         // clientVersion
+	nameID    string         // X-YouTube-Client-Name header
+	userAgent string         // User-Agent header
+	extra     map[string]any // other context.client fields
+}
+
+// innertubeClients are tried in order until one returns usable caption tracks.
+var innertubeClients = []innertubeClient{
+	{
+		// As of 2026-12-15 yt-dlp got pot-free caption tracks with this
+		// client from an IP where ANDROID_VR was refused as a bot.
+		name:      "VISIONOS",
+		version:   "1.02",
+		nameID:    "101",
+		userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+		extra: map[string]any{
+			"deviceMake":  "Apple",
+			"deviceModel": "RealityDevice17,1",
+			"osName":      "visionOS",
+			"osVersion":   "26.5.23O471",
+		},
+	},
+	{
+		name:      "ANDROID_VR",
+		version:   "1.57.29",
+		nameID:    "56",
+		userAgent: "com.google.android.apps.youtube.vr.oculus/1.57.29 (Linux; U; Android 12L; eureka-user Build/SP2A.210812.015) gzip",
+		extra: map[string]any{
+			"deviceMake":        "Oculus",
+			"deviceModel":       "Quest 3",
+			"androidSdkVersion": 32,
+			"osName":            "Android",
+			"osVersion":         "12L",
+		},
+	},
+}
+
+// fetchCaptionTracks asks each of innertubeClients in turn for the video's
+// caption tracks and returns the first usable set. If every client fails,
+// the error lists why each one did.
 func fetchCaptionTracks(ctx context.Context, videoID, apiKey, visitorData string) ([]captionTrack, error) {
+	var errs []string
+	for _, c := range innertubeClients {
+		tracks, err := fetchCaptionTracksWith(ctx, c, videoID, apiKey, visitorData)
+		if err == nil {
+			return tracks, nil
+		}
+		errs = append(errs, fmt.Sprintf("%s: %v", c.name, err))
+	}
+	return nil, fmt.Errorf("no usable caption tracks for video %s (%s)", videoID, strings.Join(errs, "; "))
+}
+
+// fetchCaptionTracksWith calls the Innertube player API as client c. Tracks
+// whose URLs need a po_token (exp=xpe) count as a failure, since the
+// timedtext server would return nothing for them.
+func fetchCaptionTracksWith(ctx context.Context, c innertubeClient, videoID, apiKey, visitorData string) ([]captionTrack, error) {
 	client := map[string]any{
-		"clientName":        "ANDROID_VR",
-		"clientVersion":     "1.57.29",
-		"deviceMake":        "Oculus",
-		"deviceModel":       "Quest 3",
-		"androidSdkVersion": 32,
-		"osName":            "Android",
-		"osVersion":         "12L",
-		"hl":                "en",
-		"gl":                "US",
+		"clientName":    c.name,
+		"clientVersion": c.version,
+		"hl":            "en",
+		"gl":            "US",
+	}
+	for k, v := range c.extra {
+		client[k] = v
 	}
 	if visitorData != "" {
 		client["visitorData"] = visitorData
@@ -160,9 +216,12 @@ func fetchCaptionTracks(ctx context.Context, videoID, apiKey, visitorData string
 		return nil, fmt.Errorf("create request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "com.google.android.apps.youtube.vr.oculus/1.57.29 (Linux; U; Android 12L; eureka-user Build/SP2A.210812.015) gzip")
-	req.Header.Set("X-YouTube-Client-Name", "56")
-	req.Header.Set("X-YouTube-Client-Version", "1.57.29")
+	req.Header.Set("User-Agent", c.userAgent)
+	req.Header.Set("X-YouTube-Client-Name", c.nameID)
+	req.Header.Set("X-YouTube-Client-Version", c.version)
+	if visitorData != "" {
+		req.Header.Set("X-Goog-Visitor-Id", visitorData)
+	}
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
@@ -179,7 +238,18 @@ func fetchCaptionTracks(ctx context.Context, videoID, apiKey, visitorData string
 		return nil, fmt.Errorf("read innertube response: %w", err)
 	}
 
+	return parsePlayerResponse(respBody)
+}
+
+// parsePlayerResponse extracts caption tracks from an Innertube player
+// response. When there are none, the error carries the playabilityStatus
+// (for example "LOGIN_REQUIRED: Sign in to confirm you're not a bot").
+func parsePlayerResponse(respBody []byte) ([]captionTrack, error) {
 	var data struct {
+		PlayabilityStatus struct {
+			Status string `json:"status"`
+			Reason string `json:"reason"`
+		} `json:"playabilityStatus"`
 		Captions struct {
 			PlayerCaptionsTracklistRenderer struct {
 				CaptionTracks []struct {
@@ -187,6 +257,9 @@ func fetchCaptionTracks(ctx context.Context, videoID, apiKey, visitorData string
 					LanguageCode string `json:"languageCode"`
 					Name         struct {
 						SimpleText string `json:"simpleText"`
+						Runs       []struct {
+							Text string `json:"text"`
+						} `json:"runs"`
 					} `json:"name"`
 					Kind           string `json:"kind"`
 					IsTranslatable bool   `json:"isTranslatable"`
@@ -201,20 +274,50 @@ func fetchCaptionTracks(ctx context.Context, videoID, apiKey, visitorData string
 
 	raw := data.Captions.PlayerCaptionsTracklistRenderer.CaptionTracks
 	if len(raw) == 0 {
-		return nil, fmt.Errorf("no caption tracks found for video %s", videoID)
+		ps := data.PlayabilityStatus
+		switch {
+		case ps.Status != "" && ps.Status != "OK" && ps.Reason != "":
+			return nil, fmt.Errorf("no caption tracks: %s: %s", ps.Status, ps.Reason)
+		case ps.Status != "" && ps.Status != "OK":
+			return nil, fmt.Errorf("no caption tracks: %s", ps.Status)
+		}
+		return nil, fmt.Errorf("no caption tracks")
 	}
 
 	tracks := make([]captionTrack, len(raw))
 	for i, t := range raw {
+		if needsPOToken(t.BaseURL) {
+			return nil, fmt.Errorf("caption tracks need a po_token (exp=xpe)")
+		}
+		// WEB sends the name as simpleText; VISIONOS sends it as runs.
+		name := t.Name.SimpleText
+		for _, r := range t.Name.Runs {
+			name += r.Text
+		}
 		tracks[i] = captionTrack{
 			BaseURL:        t.BaseURL,
 			LanguageCode:   t.LanguageCode,
-			Name:           t.Name.SimpleText,
+			Name:           name,
 			IsGenerated:    t.Kind == "asr",
 			IsTranslatable: t.IsTranslatable,
 		}
 	}
 	return tracks, nil
+}
+
+// needsPOToken reports whether a timedtext URL's exp parameter includes the
+// xpe flag, which turns on po_token enforcement.
+func needsPOToken(trackURL string) bool {
+	u, err := neturl.Parse(trackURL)
+	if err != nil {
+		return false
+	}
+	for _, f := range strings.Split(u.Query().Get("exp"), ",") {
+		if f == "xpe" {
+			return true
+		}
+	}
+	return false
 }
 
 // fetchTranscriptXML fetches the transcript XML for a caption track URL.

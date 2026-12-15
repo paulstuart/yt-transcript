@@ -138,8 +138,12 @@ func extractVideoID(input string) (string, error) {
 			return id, nil
 		}
 	}
-	if i := strings.Index(input, "youtu.be/"); i != -1 {
-		id := input[i+9:]
+	for _, prefix := range []string{"youtu.be/", "/shorts/"} {
+		i := strings.Index(input, prefix)
+		if i == -1 {
+			continue
+		}
+		id := input[i+len(prefix):]
 		if j := strings.IndexAny(id, "?&#/"); j != -1 {
 			id = id[:j]
 		}
