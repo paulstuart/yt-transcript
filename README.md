@@ -31,17 +31,25 @@ yttranscript -video dQw4w9WgXcQ                      # smooshed text, metadata, 
 yttranscript -video "https://youtu.be/dQw4w9WgXcQ"   # URLs work too
 yttranscript -video dQw4w9WgXcQ -lang es             # another language
 yttranscript -video dQw4w9WgXcQ -raw                 # raw caption segments
+yttranscript -input saved.xml                        # smoosh a saved transcript
+yttranscript -video dQw4w9WgXcQ -raw | yttranscript -input -   # fetch now, smoosh later
 yttranscript -video dQw4w9WgXcQ -indent -filename rick.json
 ```
 
 | Flag        | Default | Meaning                                          |
 | ----------- | ------- | ------------------------------------------------ |
-| `-video`    |         | Video ID or URL (required)                       |
+| `-video`    |         | Video ID or URL to fetch                         |
+| `-input`    |         | Read a saved transcript instead (`-` for stdin)  |
 | `-lang`     | `en`    | Transcript language code                         |
 | `-raw`      | false   | Output the raw segments instead of smooshed text |
 | `-indent`   | false   | Indent the JSON output                           |
 | `-filename` | stdout  | Write the output to this file                    |
 | `-timeout`  | 10      | Timeout for the whole fetch, in seconds          |
+
+Give exactly one of `-video` and `-input`. `-input` takes YouTube's plain
+timedtext XML or the JSON that `-raw` writes, and works out which from the
+content. YouTube's `srv3` and `json3` caption formats are recognized but not
+read yet. `-lang` and `-timeout` apply only to `-video`.
 
 Set `YTT_DEBUG=1` to dump HTTP requests and responses to stderr.
 
@@ -117,6 +125,9 @@ func main() {
   fetches and smooshes a transcript.
 - `(*Client) FetchRawTranscript(videoID, config) (*TranscriptRaw, error)`
   fetches without smooshing.
+- `ParseTranscript([]byte) (*TranscriptRaw, error)` reads a saved transcript in
+  either format `-input` takes. Formats it recognizes but can't read return an
+  error wrapping `ErrUnsupportedFormat`.
 - `ProcessTranscript(*TranscriptRaw) (*Smooshed, error)` smooshes a transcript
   you already have.
 
