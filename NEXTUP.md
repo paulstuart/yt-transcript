@@ -44,8 +44,6 @@ Not yet checked:
 
 - Break paragraphs at long pauses between words inside a cue, not only at cue
   boundaries. Auto-generated cues are only 5 to 7 words, so this is minor.
-- Raise the CLI's default `-timeout` (10 s), which is too short for slow
-  lines.
 
 ## Longer term: browserbuddy as the fetcher
 

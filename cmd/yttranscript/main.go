@@ -27,7 +27,7 @@ func main() {
 	flag.StringVar(&lang, "lang", "en", "Language code for transcript (default: en)")
 	flag.BoolVar(&raw, "raw", false, "Do not process transcript into smooshed text")
 	flag.BoolVar(&indent, "indent", false, "indent and format JSON output")
-	flag.IntVar(&timeout, "timeout", 10, "Timeout in seconds for fetching transcript")
+	flag.IntVar(&timeout, "timeout", 30, "Timeout in seconds for the whole fetch")
 	flag.Parse()
 
 	if (videoID == "") == (input == "") {

@@ -44,7 +44,7 @@ yttranscript -video dQw4w9WgXcQ -indent -filename rick.json
 | `-raw`      | false   | Output the raw segments instead of smooshed text |
 | `-indent`   | false   | Indent the JSON output                           |
 | `-filename` | stdout  | Write the output to this file                    |
-| `-timeout`  | 10      | Timeout for the whole fetch, in seconds          |
+| `-timeout`  | 30      | Timeout for the whole fetch, in seconds          |
 
 Give exactly one of `-video` and `-input`. `-input` takes YouTube's `json3`,
 `srv3` or plain timedtext XML caption formats, or the JSON that `-raw` writes,

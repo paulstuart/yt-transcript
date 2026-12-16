@@ -155,7 +155,7 @@ echo "exit=$?"
 
 Since 2026-12-15 the fetcher downloads `json3` (`fetchTranscriptData` in
 fetcher.go), so `-raw` output has per-word `words` on auto-generated
-tracks. On a slow line, add `-timeout 90`. Use yt-dlp to save the `json3`
+tracks. The default `-timeout` is 30 s; on a very slow line, add `-timeout 90`. Use yt-dlp to save the `json3`
 and `srv3` files themselves.
 
 ## 5. yt-dlp (about 6 requests)
