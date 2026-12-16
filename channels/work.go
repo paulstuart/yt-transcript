@@ -16,7 +16,9 @@ import (
 // yttranscript.ErrBlocked.
 func Refresh(ctx context.Context, repo Repository, fetcher *Fetcher, ref string) error {
 	var known func(string) bool
+	fetchRef := ref
 	if ch, err := ResolveChannel(ctx, repo, ref); err == nil {
+		fetchRef = ch.ID // ref may be a name, which YouTube can't look up
 		complete, err := ListingComplete(ctx, repo, ch.ID)
 		if err != nil {
 			return fmt.Errorf("read listing state: %w", err)
@@ -30,7 +32,7 @@ func Refresh(ctx context.Context, repo Repository, fetcher *Fetcher, ref string)
 	}
 
 	slog.Info("fetching channel", "ref", ref, "full listing", known == nil)
-	ch, videos, fetchErr := fetcher.FetchNewVideos(ctx, ref, known)
+	ch, videos, fetchErr := fetcher.FetchNewVideos(ctx, fetchRef, known)
 
 	if ch.ID == "" {
 		if fetchErr != nil {
