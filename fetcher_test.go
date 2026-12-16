@@ -151,12 +151,17 @@ func TestParsePlayerResponse_Blocked(t *testing.T) {
 }
 
 // fakeYouTube serves a watch page and a player API whose reply depends on the
-// client, keyed by X-YouTube-Client-Name. A reply of "429" sends HTTP 429.
+// client, keyed by X-YouTube-Client-Name. A reply of "429" sends HTTP 429; a
+// "page" reply of "500" makes the watch page fail.
 func fakeYouTube(t *testing.T, replies map[string]string) {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/watch":
+			if replies["page"] == "500" {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			fmt.Fprint(w, `"INNERTUBE_API_KEY":"AIzaTEST","visitorData":"CgtVISITOR"`)
 		case "/player":
@@ -192,6 +197,8 @@ func TestFetchCaptionTracks_Blocked(t *testing.T) {
 		"bot check and 429":               {map[string]string{visionOS: bot, vr: "429"}, true},
 		// ANDROID_VR gets the bot check on its own; the video just has no captions.
 		"no captions, then bot check": {map[string]string{visionOS: noTracks, vr: bot}, false},
+		// Without the page there's no visitorData, and the bot check follows.
+		"watch page failed, then bot checks": {map[string]string{"page": "500", visionOS: bot, vr: bot}, false},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {

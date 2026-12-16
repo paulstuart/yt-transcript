@@ -230,8 +230,10 @@ func fetchCaptionTracks(ctx context.Context, videoID string, pageTimeout time.Du
 		errs = append(errs, fmt.Sprintf("watch page: %v", err))
 	}
 	// Blocked only if every client was: ANDROID_VR gets the bot check on
-	// its own, so it alone says nothing about the network.
-	allBlocked := true
+	// its own, so it alone says nothing about the network. And not if the
+	// watch page failed: without visitorData VISIONOS gets the bot check
+	// too, which is a slow line's fault, not a block.
+	allBlocked := err == nil
 	for _, c := range innertubeClients {
 		tracks, err := fetchCaptionTracksWith(ctx, c, videoID, apiKey, visitorData)
 		if err == nil {

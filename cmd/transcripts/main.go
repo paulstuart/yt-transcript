@@ -36,7 +36,7 @@ func main() {
 	flag.DurationVar(&delay, "delay", 20*time.Second, "base delay between fetches")
 	flag.DurationVar(&jitter, "jitter", 10*time.Second, "maximum random jitter added to delay")
 	flag.StringVar(&lang, "lang", "en", "preferred transcript language")
-	flag.IntVar(&timeout, "timeout", 30, "per-fetch timeout in seconds")
+	flag.IntVar(&timeout, "timeout", 90, "per-video timeout in seconds; the watch page gets half")
 	flag.DurationVar(&cooldown, "cooldown", 24*time.Hour, "after a block, how long all runs make no requests")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: transcripts [flags] [channel]\n\n")
