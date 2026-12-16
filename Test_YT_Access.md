@@ -45,7 +45,30 @@ not yt-dlp, not Chrome, not browserbuddy.
 | --- | --- | --- |
 | `msh1mcQhMTQ` | English (a Short; CC checked in a browser 2026-12-15) | the word-timing check; short, so the caption file is small |
 | `sGvtNlQ6sFs` | auto-generated, **Ukrainian** | not for the word-timing check: its `en` track is a machine translation (`lang=uk&tlang=en`), seen 2026-12-15 |
-| `MqC3tudPH6w` | manual | probably has no word timing; also the source of `testdata/more_advanced_testing.json` |
+| `MqC3tudPH6w` | manual | probably has no word timing; also the source of `testdata/more_advanced_testing.json`. No real manual `json3`/`srv3` file captured yet |
+
+## Quick run on the Mac
+
+Steps 2, 4 and 5 are scripted in
+[scripts/check_access.sh](scripts/check_access.sh). On the Mac
+(Pauls-Mac-mini):
+
+- **yt-dlp** is a git clone at `~/CODE/github.com/yt-dlp/yt-dlp`. Run
+  `git pull` there on the home network first. Call it through `python3`, not
+  its `yt-dlp.sh`, which turns Python warnings into errors.
+- **Build yttranscript** as in step 0.2.
+- **Switch networks** by joining the other Wi-Fi network and unplugging
+  Ethernet. The T-Mobile gateway is 192.168.12.1, and on it the shell prompt
+  shows the host as `Mac`.
+
+Then, from the repo:
+
+```sh
+YTDLP="python3 $HOME/CODE/github.com/yt-dlp/yt-dlp/yt_dlp/__main__.py" \
+  scripts/check_access.sh msh1mcQhMTQ
+```
+
+To capture a manual track, pass `MqC3tudPH6w` instead.
 
 ## 0. Prepare, on the home network
 

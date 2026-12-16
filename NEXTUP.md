@@ -36,7 +36,8 @@ Not yet checked:
   step 4 of Test_YT_Access.md on the T-Mobile line.
 - **Manual tracks in `json3`/`srv3`**: the parsers handle one-piece cues with
   no word times, but only synthetic examples were tested. `MqC3tudPH6w` is a
-  manual-caption video to capture.
+  manual-caption video to capture: `scripts/check_access.sh MqC3tudPH6w`
+  (see "Quick run on the Mac" in Test_YT_Access.md).
 - **Home IP:** blocked for captions since 2026-12-13. Check CC in Chrome at
   most once a day.
 
