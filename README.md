@@ -19,7 +19,7 @@ See [docs/GOAL.md](docs/GOAL.md) for the wider pipeline this is step one of.
 
 ```bash
 go install github.com/paulstuart/yt-transcript/cmd/yttranscript@latest
-go install github.com/paulstuart/yt-transcript/cmd/...@latest   # all four commands
+go install github.com/paulstuart/yt-transcript/cmd/...@latest   # all the commands
 ```
 
 As a library:
@@ -124,6 +124,7 @@ tolerates and no faster.
 | `transcripts`      | Fetches one batch of transcripts, then exits                           |
 | `chug`             | Runs until stopped: daily refresh plus a steady trickle of transcripts |
 | `scripts/daily.sh` | One refresh and one batch, for cron or launchd                         |
+| `viewer`           | Serves a local page for browsing and searching what's been collected   |
 
 Run any of them with `-h` for all flags.
 
@@ -139,7 +140,13 @@ Besides channels, videos and transcripts, the database keeps:
 - `chug`'s daily count and last refresh time.
 
 Transcripts are stored with their raw `lines`, word times included, and the
-smooshed `text`.
+smooshed `text`. Videos are ordered newest first by `published_at`, which is
+estimated from YouTube's relative time ("2 years ago") when a video is first
+seen, so it can be off by weeks for older videos.
+
+The database runs in SQLite's WAL mode, so the viewer can read while `chug`
+writes. That adds `channels.db-wal` and `channels.db-shm` files beside it;
+copy all three, or stop everything first, to back it up.
 
 ### Adding and Refreshing Channels
 
@@ -224,6 +231,29 @@ crontab line:
 ```text
 30 3 * * * /path/to/yt-transcript/scripts/daily.sh
 ```
+
+### Browsing with viewer
+
+`viewer` serves a local web page for reading what has been collected:
+
+```bash
+viewer                     # then open http://127.0.0.1:8080/
+viewer -addr 127.0.0.1:9000 -db /path/to/channels.db
+```
+
+- **Channels:** each channel's progress (fetched, pending, failing, gave up),
+  and the cooldown, today's count and the last refresh.
+- **A channel:** its videos, newest first, filterable by state, with the
+  error for each failing video.
+- **A video:** the transcript in paragraphs. Each paragraph's timestamp links
+  to that moment on YouTube.
+- **Search:** finds a word or phrase in every transcript, ignoring case, and
+  shows passages around the matches, each linked to its moment.
+
+It only reads, and makes no requests to YouTube, so it is safe to leave open
+while `chug` runs. It listens on 127.0.0.1 only, not your network. Paragraphs
+are rebuilt from the stored lines each time, so they follow the current
+paragraph rules even for transcripts fetched long ago.
 
 ### Exit Codes
 

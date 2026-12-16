@@ -1,0 +1,174 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.}} · Transcripts</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1f2328; --muted: #6a6f76; --line: #e3e0d8;
+  --accent: #2f5fa8; --mark: #ffe58a; --ok: #2e7d4f; --warn: #b26a00; --bad: #b3261e;
+  --bar: #e9e5db; --card: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17181a; --fg: #e6e4df; --muted: #9a9ea5; --line: #2c2e31;
+    --accent: #8ab4f8; --mark: #6b5a12; --ok: #6fcf97; --warn: #f2b45a; --bad: #f28b82;
+    --bar: #2c2e31; --card: #1e1f22;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header { border-bottom: 1px solid var(--line); background: var(--card); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+header .wrap { display: flex; gap: 16px; align-items: center; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+header .home { font-weight: 650; color: var(--fg); }
+header form { flex: 1; display: flex; gap: 8px; min-width: 220px; }
+input[type=search] { flex: 1; padding: 7px 10px; font: inherit; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--bg); color: var(--fg); }
+button { padding: 7px 14px; font: inherit; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--fg); cursor: pointer; }
+main { padding-top: 20px; padding-bottom: 60px; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 6px; }
+.meta { color: var(--muted); font-size: .92rem; margin-bottom: 18px; }
+.meta span + span::before { content: " · "; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 550; font-size: .85rem; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { height: 6px; background: var(--bar); border-radius: 3px; overflow: hidden; min-width: 80px; margin-top: 7px; }
+.bar > div { height: 100%; background: var(--ok); }
+.status { display: flex; gap: 24px; flex-wrap: wrap; margin: 0 0 20px; padding: 12px 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; font-size: .95rem; }
+.status b { display: block; font-size: 1.2rem; }
+.status .label { color: var(--muted); font-size: .82rem; }
+.alert { color: var(--bad); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tabs a { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: .88rem; color: var(--fg); }
+.tabs a.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.badge { font-size: .8rem; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.s-fetched { color: var(--ok); } .s-pending { color: var(--muted); }
+.s-failing { color: var(--warn); } .s-gave-up { color: var(--bad); }
+.err { color: var(--muted); font-size: .82rem; margin-top: 2px; word-break: break-word; }
+.transcript p { margin: 0 0 1.1em; max-width: 68ch; font-size: 1.05rem; line-height: 1.7; }
+.transcript .ts { display: inline-block; min-width: 3.6em; margin-right: .6em; font-size: .8rem;
+  color: var(--muted); font-variant-numeric: tabular-nums; }
+mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2px; }
+.hit { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.hit h2 { font-size: 1.05rem; margin: 0 0 2px; }
+.hit .snip { margin: 8px 0 0; color: var(--fg); }
+.hit .snip a.ts { font-size: .8rem; margin-right: .5em; font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="home" href="/">Transcripts</a>
+  <form action="/search"><input type="search" name="q" placeholder="Search all transcripts" aria-label="Search all transcripts"><button>Search</button></form>
+</div></header>
+<main class="wrap">
+{{end}}
+
+{{define "foot"}}
+</main>
+</body>
+</html>
+{{end}}
+
+{{define "index"}}{{template "head" "Channels"}}
+<h1>Channels</h1>
+<div class="status">
+  <div><span class="label">Transcripts</span><b>{{.Total.Transcripts}} / {{.Total.Videos}}</b></div>
+  <div><span class="label">Fetched today</span><b>{{.Status.FetchedToday}}</b></div>
+  <div><span class="label">Last refresh</span><b>{{ago .Status.LastRefresh}}</b></div>
+  <div><span class="label">Cooldown</span>
+    {{if .Status.BlockedUntil.IsZero}}<b>none</b>
+    {{else}}<b class="alert">until {{.Status.BlockedUntil.Local.Format "Jan 2 15:04"}}</b>{{end}}</div>
+</div>
+<table>
+  <tr><th>Channel</th><th class="n">Videos</th><th class="n">Fetched</th><th class="n">Pending</th><th class="n">Failing</th><th class="n">Gave up</th><th>Latest</th></tr>
+  {{range .Channels}}
+  <tr>
+    <td><a href="/channel/{{.ID}}">{{.Name}}</a>
+      <div class="bar" title="{{pct .Transcripts .Videos}}% fetched"><div style="width: {{pct .Transcripts .Videos}}%"></div></div></td>
+    <td class="n">{{.Videos}}</td>
+    <td class="n">{{.Transcripts}}</td>
+    <td class="n">{{.Pending}}</td>
+    <td class="n">{{.Failing}}</td>
+    <td class="n">{{.GaveUp}}</td>
+    <td class="muted">{{ago .LastFetched}}</td>
+  </tr>
+  {{else}}
+  <tr><td colspan="7" class="muted">No channels yet. Add one with <code>channels @handle</code>.</td></tr>
+  {{end}}
+</table>
+{{template "foot"}}{{end}}
+
+{{define "channel"}}{{template "head" .Channel.Name}}
+<h1>{{.Channel.Name}}</h1>
+<div class="meta"><span>{{.Channel.Handle}}</span><span><a href="https://www.youtube.com/channel/{{.Channel.ID}}">on YouTube</a></span></div>
+<nav class="tabs">
+  {{$show := .Show}}{{$counts := .Counts}}{{$id := .Channel.ID}}
+  {{range .Tabs}}<a href="/channel/{{$id}}?show={{.}}"{{if eq . $show}} class="on"{{end}}>{{.}} {{index $counts .}}</a>{{end}}
+</nav>
+<table>
+  <tr><th>Published</th><th>Title</th><th class="n">Length</th><th>Transcript</th></tr>
+  {{range .Videos}}
+  <tr>
+    <td class="muted" style="white-space: nowrap">{{.PublishedText}}</td>
+    <td>{{if .HasTranscript}}<a href="/video/{{.ID}}">{{.Title}}</a>{{else}}{{.Title}} <a class="muted" href="https://www.youtube.com/watch?v={{.ID}}">↗</a>{{end}}
+      {{if and (not .HasTranscript) .LastError}}<div class="err">{{.Attempts}} failed {{if .GaveUp}}(gave up){{end}}, last {{ago .LastAttempt}}: {{.LastError}}</div>{{end}}</td>
+    <td class="n muted">{{.Duration}}</td>
+    <td>{{if .HasTranscript}}<span class="badge s-fetched">{{.Lang}}{{if .IsGenerated}} auto{{end}}</span>
+      {{else if .GaveUp}}<span class="badge s-gave-up">gave up</span>
+      {{else if .Attempts}}<span class="badge s-failing">failing</span>
+      {{else}}<span class="badge s-pending">pending</span>{{end}}</td>
+  </tr>
+  {{else}}
+  <tr><td colspan="4" class="muted">None.</td></tr>
+  {{end}}
+</table>
+{{template "foot"}}{{end}}
+
+{{define "video"}}{{template "head" .Video.Title}}
+<h1>{{.Video.Title}}</h1>
+<div class="meta">
+  <span><a href="/channel/{{.Channel.ID}}">{{.Channel.Name}}</a></span>
+  {{with .Video.PublishedText}}<span>{{.}}</span>{{end}}
+  {{with .Video.Duration}}<span>{{.}}</span>{{end}}
+  {{with .Transcript}}<span>{{.Lang}}{{if .IsGenerated}}, auto-generated{{else}}, manual{{end}}</span>{{end}}
+  {{if .TimedWords}}<span>{{.TimedWords}} timed words</span>{{end}}
+  <span><a href="https://www.youtube.com/watch?v={{.Video.ID}}">watch on YouTube</a></span>
+</div>
+{{if .Transcript}}
+{{if .Q}}<p class="muted">Highlighting “{{.Q}}”. <a href="/video/{{.Video.ID}}">Clear</a></p>{{end}}
+<div class="transcript">
+  {{$id := .Video.ID}}
+  {{range $i, $p := .Paragraphs}}<p id="p{{$i}}"><a class="ts" href="{{ytlink $id $p.Start}}" title="Play from here on YouTube">{{clock $p.Start}}</a>{{$p.HTML}}</p>
+  {{end}}
+</div>
+{{else}}
+<p class="muted">No transcript yet.</p>
+{{end}}
+{{template "foot"}}{{end}}
+
+{{define "search"}}{{template "head" "Search"}}
+<h1>Search</h1>
+{{if not .Q}}<p class="muted">Type a word or phrase above.</p>
+{{else if not .Results}}<p class="muted">No transcripts contain “{{.Q}}”.</p>
+{{else}}
+<p class="muted">{{len .Results}} transcript{{if ne (len .Results) 1}}s{{end}} contain “{{.Q}}”{{if .Capped}}, showing the newest {{len .Results}}{{end}}.</p>
+{{$q := .Q}}
+{{range .Results}}{{$id := .Hit.Video.ID}}
+<div class="hit">
+  <h2><a href="/video/{{$id}}?q={{$q}}">{{.Hit.Video.Title}}</a></h2>
+  <div class="meta" style="margin: 0">{{.Hit.ChannelName}}{{with .Hit.Video.PublishedText}} · {{.}}{{end}}</div>
+  {{range .Snippets}}<p class="snip"><a class="ts" href="{{ytlink $id .Start}}" title="Play from here on YouTube">{{clock .Start}}</a>{{.HTML}}</p>{{end}}
+  {{if .More}}<p class="muted" style="margin: 6px 0 0">and {{.More}} more in this video</p>{{end}}
+</div>
+{{end}}
+{{end}}
+{{template "foot"}}{{end}}
