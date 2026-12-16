@@ -1,0 +1,930 @@
+<?xml version="1.0" encoding="utf-8" ?><timedtext format="3">
+<body>
+<p t="5915" d="405">[Music]</p>
+<p t="6320" d="4640">hello everyone thanks for coming in i&#39;ll I&#39;ll 
+try to make it positive I guess i think it&#39;s  </p>
+<p t="10960" d="7520">optimistic um but let&#39;s just dive right into 
+it so this is something we&#39;ve all heard before  </p>
+<p t="18480" d="4720">you know a PR is opened maybe it&#39;s trivial 
+maybe it&#39;s not trivial who knows maybe uh  </p>
+<p t="23200" d="4560">the author proactively said this maybe they 
+didn&#39;t maybe you ask why there aren&#39;t tests  </p>
+<p t="27760" d="5840">usually you&#39;ll see it this word this can&#39;t 
+be tested um often followed by the phrase but  </p>
+<p t="33600" d="6080">it&#39;s okay because I just verified it manually uh 
+you know I&#39;ve said this before you&#39;ve said this  </p>
+<p t="39680" d="7440">before someone in this room uh has probably said 
+this in the past 24 to 48 hours it&#39;s it&#39;s fine  </p>
+<p t="47120" d="10480">um and the truth however is usually this can&#39;t 
+be tested yet or re or replace yet with easily  </p>
+<p t="57600" d="6160">um and easily is okay because um sometimes you 
+can make the argument that something is could be  </p>
+<p t="63760" d="6560">tested but the work involved in testing it is not 
+worth it tons of stuff like that exists maybe if  </p>
+<p t="70320" d="4080">there&#39;s a catastrophic bug it&#39;s not an issue maybe 
+you&#39;re just running this in you know reproducible  </p>
+<p t="74400" d="5680">environments it&#39;s not not a big deal that&#39;s all 
+fine um there&#39;s loads of those situations this  </p>
+<p t="80080" d="6160">talk is not at all about when to test i&#39;ll let you 
+make those value decisions yourself um what I want  </p>
+<p t="86240" d="6400">to talk about is how things can be tested so my 
+goal with this talk is to really give you a tour  </p>
+<p t="92640" d="5040">of concepts and strategies that can be applied to 
+a variety of different situations try to give you  </p>
+<p t="97680" d="6160">some like pattern matching capability um and how 
+you might be able to you know apply those and I  </p>
+<p t="103840" d="5520">think it&#39;s very similar to I think all of us in 
+here would agree that there&#39;s value in learning  </p>
+<p t="109360" d="4880">many different programming languages even if you 
+work every day with only a single one learning  </p>
+<p t="114240" d="5520">multiple different languages tends to make you a 
+better programmer um similarly I think that just  </p>
+<p t="119760" d="5360">being exposed to different testing challenges even 
+if you may not directly hit the examples I show  </p>
+<p t="125120" d="8400">you I think it&#39;ll make everyone a better tester 
+um and so that&#39;s really my goal uh today okay so  </p>
+<p t="133520" d="4640">you understand the goals of talk why should you 
+uh sort of listen to me what&#39;s my experience um  </p>
+<p t="138160" d="4080">I&#39;ll go through this relatively quickly um my 
+background is I started a company called Hashuk  </p>
+<p t="142240" d="6000">Cororp um we made a bunch of tools i was part of 
+all those initial engineering teams so um it&#39;s  </p>
+<p t="148240" d="7200">either I&#39;m sorry or you&#39;re welcome i don&#39;t know uh 
+if you love them feel free to tell me if you don&#39;t  </p>
+<p t="155440" d="7280">love them then like I didn&#39;t do it it was somebody 
+else um uh but yeah I did that for about 12 years  </p>
+<p t="162720" d="5520">um and and importantly uh I think I was part 
+of a lot of the initial testing uh laying out  </p>
+<p t="168240" d="4480">a lot of the initial testing strategies for this 
+software and sort of some of the properties there  </p>
+<p t="172720" d="7600">they tended to be network systems mostly um there 
+was a large scale in terms of usually nodes or  </p>
+<p t="180320" d="4880">you know that kind of scale that dimension those 
+axes um and there was security sensitivity since  </p>
+<p t="185200" d="4640">one of the things we made was vault um more 
+recently I left Tashi Cororp at the end of  </p>
+<p t="189840" d="4640">2023 if someone didn&#39;t know that um but more 
+recently uh for the past few years I&#39;ve been  </p>
+<p t="194480" d="4080">working on a project called Ghosty which is a 
+terminal emulator it&#39;s not a company it&#39;s just  </p>
+<p t="198560" d="5680">a passion project it&#39;s just for fun um but it 
+has dramatically different properties this is  </p>
+<p t="204240" d="6640">desktop software it&#39;s crossplatform across 
+Mac OS and Linux um it&#39;s has G uh excuse me  </p>
+<p t="210880" d="6160">GPU rendering in it and uh and I think this is 
+interesting because each of these experiences  </p>
+<p t="217040" d="5600">has given me these dramatically different testing 
+environments and I&#39;m someone who loves testing so  </p>
+<p t="222640" d="6160">I wanted to figure this out um and uh I want to 
+share sort of how how uh what I what I figured  </p>
+<p t="228800" d="7120">out over the past 15 years all right um so going 
+back in 2017 I gave a talk at gophercon titled  </p>
+<p t="235920" d="5280">uh advanced testing with go and as the title and 
+then you may suggest this is fairly gosp specific  </p>
+<p t="241200" d="6880">um or this was heavily heavil a lot of examples 
+were go here um but uh over the years a lot of  </p>
+<p t="248080" d="3520">people have come up this is sort of one of the 
+most watched talks I&#39;ve ever given u a lot of  </p>
+<p t="251600" d="5440">people have come to me and said even if I don&#39;t 
+write go I found value in watching this talk and  </p>
+<p t="257040" d="6080">uh it&#39;s been almost 10 years and I felt that 
+having a sequel to this talk would be a good  </p>
+<p t="263120" d="5280">idea because I&#39;ve learned a lot more um I&#39;ve 
+experienced more complex situations and and  </p>
+<p t="268400" d="4000">I was sort of cut short in this and I wanted to 
+talk about more but an important part of that is  </p>
+<p t="272400" d="6320">I&#39;m trying not to overlap at all with this talk 
+so there&#39;s one or one concept that overlaps with  </p>
+<p t="278720" d="4560">this only because we&#39;re going to use it in the 
+future things I talk about but if some of the  </p>
+<p t="283280" d="5920">things I talk about maybe seem like I&#39;m jumping 
+into something advanced uh this has a lot more  </p>
+<p t="289200" d="4240">even even though this has advanced in the title 
+this has a lot more elementary concepts and even  </p>
+<p t="293440" d="4960">if you don&#39;t write go like that if you like this 
+talk I think you&#39;ll you would like uh watching  </p>
+<p t="298400" d="6960">that one as well okay so let&#39;s start getting into 
+it here&#39;s what we&#39;re taught right like in school  </p>
+<p t="305360" d="5520">or in testing chapters of programming books or 
+something like that we&#39;re sort of taught that  </p>
+<p t="310880" d="5600">uh there&#39;s some operation there&#39;s some output 
+you run it and you expect or assert the out  </p>
+<p t="316480" d="5920">uh the out that output and some stuff is like 
+this and if the stuff if what you&#39;re doing is  </p>
+<p t="322400" d="5600">like this then great it&#39;s easy we all have a great 
+time and generally we&#39;ll write tests um but the  </p>
+<p t="328000" d="7680">issue is that let make sure you get this right the 
+reality is that in a lot of real world cases you  </p>
+<p t="335680" d="5280">might run into something where AD is actually 
+subprocessing to a shell running BC for some  </p>
+<p t="340960" d="5120">reason and you wanted it to work on Windows and 
+now it doesn&#39;t work on Windows um this is silly  </p>
+<p t="346080" d="6480">this is not reality like the only ecosystem that 
+would possibly do this is probably JavaScript um  </p>
+<p t="352560" d="7360">uh but the whole point is that reality is actually 
+messy right like most tests really don&#39;t come down  </p>
+<p t="359920" d="6480">to that simple run a thing get an output you&#39;re 
+happy situation um at least in my experience a  </p>
+<p t="366400" d="5280">lot of the things that I actually care to work 
+don&#39;t fall into that category they fall into  </p>
+<p t="371680" d="5360">these categories where they have side effects or 
+there&#39;s a complex state of the world that needs to  </p>
+<p t="377040" d="5200">be created in order to even run it in the first 
+place um you know networking other devices like  </p>
+<p t="382240" d="4800">GPUs concurrency and so on and so forth the list 
+goes on and I&#39;m not going to go into detail about  </p>
+<p t="387040" d="6160">this i just hope that people agree and and have 
+noticed this in their own uh their own code and  </p>
+<p t="393200" d="3440">a lot of these are what give rise to you you 
+work in one of these categories and say hey  </p>
+<p t="396640" d="8080">this couldn&#39;t be tested uh but you know it works 
+maybe okay so the last thing I want to talk about  </p>
+<p t="404720" d="5680">um one more setup slide before we sort of get 
+into it is the two sides to testing so there&#39;s  </p>
+<p t="410400" d="4400">two parts to testing they&#39;re both equally 
+important um this is also going to be the  </p>
+<p t="414800" d="4640">slide format so if the slide header starts with a 
+test tube we&#39;re going to be talking about testing  </p>
+<p t="419440" d="4480">strategy if the t slide header starts with soap 
+and bubbles uh we&#39;re going to be talking about  </p>
+<p t="423920" d="6240">testability so uh testing strategy doesn&#39;t need 
+an explanation that&#39;s how to test something um  </p>
+<p t="430160" d="5200">without this test don&#39;t exist everyone gets this 
+one it&#39;s easy the second one is just as important  </p>
+<p t="435360" d="6960">but the one that I find regardless of engineering 
+experience gets ignored more often is testability  </p>
+<p t="442320" d="6320">um if software isn&#39;t made testable there actually 
+are cases where you can say this can&#39;t be tested  </p>
+<p t="448640" d="5360">and you would be telling the truth um so you 
+need to pair testability with actual testing  </p>
+<p t="454000" d="5440">strategy in order to be able to test everything 
+and the way you achieve testability generally are  </p>
+<p t="459440" d="5200">things like proper code structure uh making the 
+right uh APIs available making something friendly  </p>
+<p t="464640" d="5120">for automation things like that um so I&#39;m going to 
+be talking about both of these intermixed in this  </p>
+<p t="469760" d="8240">again with the the slide design uh guiding it in 
+order to to get us to be able to test more things</p>
+<p t="478000" d="4320">all right so let&#39;s get started with our first 
+testing strategy oh another important point the  </p>
+<p t="482320" d="8640">slides are roughly in order of simplest to uh more 
+complicated or more advanced so if you feel that  </p>
+<p t="490960" d="4000">some of this stuff is like oh this is obvious and 
+this whole talk is going to be obvious i suspect  </p>
+<p t="494960" d="5120">it won&#39;t i hope it won&#39;t but based on earlier 
+talks this is a pretty advanced group so maybe so  </p>
+<p t="500080" d="4880">um but let&#39;s get started with uh the first one 
+snapshot testing um sometimes this is also called  </p>
+<p t="504960" d="5600">uh golden files testing ground truth testing um 
+other things like that um snapshot testing is I  </p>
+<p t="510560" d="4400">used to call it some of those phrases but I feel 
+like snapshot testing is more of the norm nowadays  </p>
+<p t="514960" d="4560">culturally so that&#39;s what I&#39;m going to call it 
+here um the scenario where you want to do snapshot  </p>
+<p t="519520" d="5520">testing generally is when you have some sort 
+of complex output format where programmatically  </p>
+<p t="525040" d="6480">coding the comparisons is difficult um that&#39;s I 
+think if you are familiar with snapshot testing  </p>
+<p t="531520" d="5520">the one that you&#39;d be familiar with a lesser 
+discussed scenario but I think possibly more  </p>
+<p t="537040" d="5280">powerful for snapshot testing is that it 
+often gives you better diffs to understand  </p>
+<p t="542320" d="7840">uh why something failed and I&#39;m going to show you 
+an example of this so here&#39;s oh this came out way  </p>
+<p t="550160" d="6160">smaller than I expected um here&#39;s an example 
+directly from Ghosty my terminal emulator um  </p>
+<p t="556320" d="3920">when I previewed this locally that image was 
+really small and the code was really big so  </p>
+<p t="560240" d="5840">I don&#39;t know um but um the code you don&#39;t need 
+to read it the code is Zigg i&#39;m going to use Zig  </p>
+<p t="566080" d="4400">examples in this this talk is totally language 
+agnostic it doesn&#39;t matter so ignore that um  </p>
+<p t="570480" d="6560">but basically what we&#39;re doing here is GOC has an 
+embedded sprite font within the terminal emulator  </p>
+<p t="577040" d="4800">there&#39;s a bunch of glyphs that terminals render 
+that depend on the grid size to be perfect so  </p>
+<p t="581840" d="5040">the ones you&#39;re probably most familiar with are 
+PowerShell type glyphs like the arrows um if you  </p>
+<p t="586880" d="3840">end up using a font if you see this right now 
+in your terminal you use a font and the arrows  </p>
+<p t="590720" d="4880">like don&#39;t quite perfectly match up with your 
+grid size um then the terminal is not doing  </p>
+<p t="595600" d="6160">this what Ghosti does is those glyph code points 
+we programmatically rasterize given the current  </p>
+<p t="601760" d="4560">grid dimensions so they&#39;re always pixel perfect 
+this is not uncommon a handful of terminals do  </p>
+<p t="606320" d="5200">this um but the issue is that how do you test this 
+how do we make sure it works specifically one of  </p>
+<p t="611520" d="4720">the first things we found was that we had an off 
+by one error when the grid size was odd in either  </p>
+<p t="616240" d="6800">dimension and we were one pixel off and so one 
+of the ways oh and also new glyphs are introduced  </p>
+<p t="623040" d="3440">all the time we&#39;ve changed out the library of 
+how we rasterize and things like that how do we  </p>
+<p t="626480" d="4880">make sure we don&#39;t regress this stuff this is 
+a perfect case for snapshot testing what we do  </p>
+<p t="631360" d="6400">is we embed a we render a bit map of every glyph 
+that we programmatically rasterize we we commit  </p>
+<p t="637760" d="4000">that directly to the repository and we compare 
+it pretty straightforward that&#39;s the snapshot  </p>
+<p t="641760" d="4480">and that&#39;s how we compare what the code was trying 
+to show you there is that there&#39;s a basic step at  </p>
+<p t="646240" d="4640">the bottom where we read this ground truth we run 
+the actual rasterization and we just compare it  </p>
+<p t="650880" d="5920">there&#39;s nothing nothing fancy there but one of the 
+things I talked about is that one of the helpful  </p>
+<p t="656800" d="5360">properties of ground truth testing snapshot 
+testing is better diffs um and in this case  </p>
+<p t="662160" d="5680">since our comparison is an image we could apply 
+standard image diffing techniques to this and we  </p>
+<p t="667840" d="4800">do do this also in the repo so when the test fails 
+we also generate the diff and dump it to the file  </p>
+<p t="672640" d="4640">system as part of the test run um and again I 
+thought this would be a little bit more readable  </p>
+<p t="677280" d="4880">um but what I did was I artificially modified 
+our code to draw vertical bars one pixel off to  </p>
+<p t="682160" d="4480">the right it produced a failure and the diffs on 
+the right um it&#39;s a bit hard to see but there are  </p>
+<p t="686640" d="5680">some green lines in there um that&#39;s the diff that 
+gets generated um and the thing that I want to  </p>
+<p t="692320" d="6000">point out here is that this is a more helpful diff 
+because prior to this we did have some tests and  </p>
+<p t="698320" d="5680">it would just basically say it didn&#39;t match um or 
+this pixel in this place was wrong one thing that  </p>
+<p t="704000" d="5360">snapshot testing gives you is snapshots usually 
+have more context than a single assertion like yes  </p>
+<p t="709360" d="4400">this one pixel is wrong but here&#39;s all the pixels 
+so you could see and usually standard assertions  </p>
+<p t="713760" d="5440">in like a unit test type environment don&#39;t also 
+include the greater context and snapshots tend to  </p>
+<p t="719200" d="5200">so in this case I could see very clearly that 
+vertical bars are an issue I could see it&#39;s  </p>
+<p t="724400" d="4240">across multiple glyphs and me with my experience 
+with the codebase when I see something like this  </p>
+<p t="728640" d="6560">immediately think some common function that draws 
+vertical bars is wrong and that&#39;s what I ended up  </p>
+<p t="735200" d="5200">you know breaking here um this doesn&#39;t just apply 
+to images Images make for an easy visual example  </p>
+<p t="740400" d="7440">um but for example uh for Terraform uh about a 
+decade ago uh one thing that we ran into was that  </p>
+<p t="747840" d="4560">uh the first step that Terraform does is builds 
+a resource graph that gets executed um and we  </p>
+<p t="752400" d="4400">had a bunch of tests around building that graph 
+and we would get failures saying this expected  </p>
+<p t="756800" d="4160">node this expected edge doesn&#39;t exist and it 
+would be very difficult we were spending a lot  </p>
+<p t="760960" d="4400">of time as engineers figuring out what of the 
+graph changed so one of the things I changed  </p>
+<p t="765360" d="5440">was even though it wasn&#39;t hard to program those 
+assertions the diffing was very hard for us so I  </p>
+<p t="770800" d="6960">ended up starting to dump the expected graph and 
+the graph we got and then doing uh generating a  </p>
+<p t="777760" d="4880">dot format that actually colored the edges that 
+were missing red the bonus edges green vertices  </p>
+<p t="782640" d="5840">so on then you could load the whole graph and and 
+debugging these things became much much easier um  </p>
+<p t="788480" d="3840">that was actually a text diffing format you 
+could render that into an image but um that  </p>
+<p t="792320" d="4480">was just text stiffing again since we&#39;re missing 
+one verticy but we could see all the vertices the  </p>
+<p t="796800" d="5040">greater context around it uh debugging became 
+easier so I think this is actually the bigger  </p>
+<p t="801840" d="7120">benefit of snapshot testing uh um but something to 
+keep in mind okay this next section I didn&#39;t mean  </p>
+<p t="808960" d="7680">to keep in here so I&#39;m actually going to skip it 
+um uh you could that one overlaps as well with the  </p>
+<p t="816640" d="3520">uh gopher con talk so you could you could 
+look into that one it was also kind of like  </p>
+<p t="820160" d="7120">a opinionated one that people tend to get upset 
+about so it&#39;s fine we should skip it anyway um  </p>
+<p t="827280" d="6240">okay let&#39;s talk about a testability subject 
+so soap and bubbles um isolating side effects  </p>
+<p t="833520" d="4640">i actually think if if there&#39;s no other part of 
+this talk that you pay attention to this is the  </p>
+<p t="838160" d="7920">number one force multiplying strategy that sort of 
+exists to make code testable um this comes up over  </p>
+<p t="846080" d="5920">and over in different contexts and the scenario is 
+this uh you have some sort of behavior you want to  </p>
+<p t="852000" d="5440">test but it&#39;s reliant on some sort of external 
+IO or otherwise complex system that&#39;s sort of  </p>
+<p t="857440" d="5760">filled with side effect type behavior um and this 
+is a really common case of this can&#39;t be tested  </p>
+<p t="863200" d="7120">um and what you&#39;re looking for the goal with this 
+is within this IO complexity state soup you&#39;re  </p>
+<p t="870320" d="5840">trying to find the purely functional behavior 
+stuck in there extract it out reorder things  </p>
+<p t="876160" d="5600">in order to get something that you could mostly 
+test in this case you could usually get most of  </p>
+<p t="881760" d="6400">the complexity tested um as a result of this what 
+you get is something that is obviously testable  </p>
+<p t="888160" d="3760">and I&#39;m going to show you an example of this 
+you get something that&#39;s obviously testable but  </p>
+<p t="891920" d="6880">it becomes a garbage in garbage out type of test 
+and what I mean by that is you can&#39;t in this case  </p>
+<p t="898800" d="6640">um simulate the external sidey things so you&#39;re 
+going to artificially provide those inputs and  </p>
+<p t="905440" d="4560">so if you provide garbage and you test garbage 
+you&#39;re going to get garbage out you need to make  </p>
+<p t="910000" d="4000">sure that the inputs that you&#39;re going to be 
+providing to these sorts of tests are actually  </p>
+<p t="914000" d="8080">realistic in real world um and again I&#39;m that&#39;s 
+conceptual let&#39;s see it in practice okay so here  </p>
+<p t="922080" d="3600">is something we&#39;re going to start visually and 
+then see code but I actually doubt we&#39;re going  </p>
+<p t="925680" d="6080">to see any code given the slide sizes um but 
+let&#39;s try to understand this visually um here&#39;s  </p>
+<p t="931760" d="6880">a simplified but real example from GOI again one 
+of the things a terminal emulator has to do is  </p>
+<p t="938640" d="4880">uh probably the main thing that it has to do is 
+when you press something on the keyboard it has  </p>
+<p t="943520" d="4080">to encode that into some format which is then 
+sent to your shell or whatever running program  </p>
+<p t="947600" d="4400">and then it does whatever you know basic things 
+like if you press controlr at your shell prompt  </p>
+<p t="952000" d="6160">you tend to expect a reverse search to show up 
+um so on and so forth early versions of Ghosti  </p>
+<p t="958160" d="4480">uh had a keyboard input handler that looked like 
+the above image um basically what would happen  </p>
+<p t="962640" d="4960">here is a user would press a key we would read 
+mouse state which seems odd but depending on mouse  </p>
+<p t="967600" d="3840">state it actually affects whether a key should be 
+encoded at all like if you&#39;re actually actively  </p>
+<p t="971440" d="5120">highlighting something and you press uh press 
+certain keys you might want to move the highlight  </p>
+<p t="976560" d="5360">shift the highlight things like that so we would 
+first grab mouse state check respond in some way  </p>
+<p t="981920" d="4160">then we would check keyboard state because we need 
+to know what keys are pressed what modifiers are  </p>
+<p t="986080" d="5360">pressed is it a repeat is it a first press you 
+know things like that um do stuff around that  </p>
+<p t="991440" d="4480">then we would read terminal settings there&#39;s a 
+variety of settings that affect how it&#39;s encoded  </p>
+<p t="995920" d="6240">are we doing legacy encoding kitty encoding within 
+each of those are we encoding alternate unicode  </p>
+<p t="1002160" d="4480">code points are we encoding control is you know 
+differently there there&#39;s a bunch of stuff and  </p>
+<p t="1006640" d="5120">then finally we encode the key and then write it 
+out to the actual PTY that we have uh and this  </p>
+<p t="1011760" d="5840">was untested because setting up mouse keyboard 
+state stuff like that uh is non-trivial and I  </p>
+<p t="1017600" d="6240">originally approached this as oh this isn&#39;t 
+a testable thing um and uh I punted it to a  </p>
+<p t="1023840" d="4240">full endto-end test i figured one day I would 
+probably spin up a VM or something synthesize  </p>
+<p t="1028080" d="6960">inputs and assert something um I just punted it 
+away like we&#39;ll figure it out later uh but then  </p>
+<p t="1035040" d="5120">uh I sort of got punched in the face enough with 
+this code uh constant regressions happening here  </p>
+<p t="1040160" d="5040">a lot of complexity that I realized I had to do 
+something even if that something was that VMbased  </p>
+<p t="1045200" d="5360">test right now and I I took an a I actually sat 
+down and focused on I need to make this testable  </p>
+<p t="1050560" d="4560">because this can&#39;t go on um and what I realized 
+is what these colors are showing if you could  </p>
+<p t="1055120" d="7120">see the colors um the yellow is the stuff that&#39;s 
+dependent on external logic and the green is the  </p>
+<p t="1062240" d="4880">stuff that doesn&#39;t need any is is sort of pure 
+it just has some inputs and gives you a set of  </p>
+<p t="1067120" d="5840">outputs and doesn&#39;t touch any external systems and 
+it&#39;s really easy to see here cuz it&#39;s colorized  </p>
+<p t="1072960" d="5680">and I simplified it into distinct categories of 
+function calls and also made it alternating um but  </p>
+<p t="1078640" d="4800">hopefully people could understand that the reality 
+of this function at the time was that all of this  </p>
+<p t="1083440" d="4560">was intermixed and we would grab state when we 
+needed it and run conditionals on it uh and it  </p>
+<p t="1088000" d="5680">wasn&#39;t at least to me uh it took me a few hours of 
+really staring at this code to to see the shape of  </p>
+<p t="1093680" d="7200">suddenly something emerge and what I saw emerge 
+was um this at the bottom if I actually took all  </p>
+<p t="1100880" d="4960">of the stuff that grabbed external state moved 
+it to the top the sort of turn it into a read  </p>
+<p t="1105840" d="6960">process write order then I could isolate that 
+you know provide artificial inputs there test  </p>
+<p t="1112800" d="5120">this green thing that is pure just has inputs 
+and gives you an output uh and then it becomes  </p>
+<p t="1117920" d="7600">that testing 101 you know expect add 1 plus 2 
+equals 3 sort of environment and and in this  </p>
+<p t="1125520" d="4320">case most of the complexity most of the bugs most 
+of the issues was in this green thing so we were  </p>
+<p t="1129840" d="5280">able to really dramatically eliminate a bunch of 
+issues and also that made it much easier to fuzz  </p>
+<p t="1135120" d="7440">and things like that um and I&#39;m not going to talk 
+about fuzzing in this there&#39;s enough of that here</p>
+<p t="1142560" d="5440">yep that&#39;s what I expected um this is the actual 
+code from the key encoder i wish you could see the  </p>
+<p t="1148000" d="4800">bottom the bottom is more important but um the 
+top just know that each line I think you could  </p>
+<p t="1152800" d="5760">all see lines just not the text that&#39;s in the 
+line each line is a piece of state whether it&#39;s  </p>
+<p t="1158560" d="6320">structure a boolean an integer a character um 
+it&#39;s a piece of state that&#39;s needed to do the  </p>
+<p t="1164880" d="5040">key encoding and what I&#39;m just trying to visualize 
+here is how much state is actually required for a  </p>
+<p t="1169920" d="4880">terminal to produce a valid key encoding there&#39;s 
+something like in total there&#39;s something like  </p>
+<p t="1174800" d="4640">15 different fields here some of it is produced 
+by the operating system some of it&#39;s produced by  </p>
+<p t="1179440" d="6160">the terminal its internal settings um but the 
+bottom is an actual test I copied out directly  </p>
+<p t="1185600" d="5440">just verbatim zero edits to show the types of 
+regressions that we can now test against and  </p>
+<p t="1191040" d="5520">what the bottom test is doing just believe me and 
+you could look at the slides later uh it&#39;s testing  </p>
+<p t="1196560" d="5520">how we encode a certain input from a Russian 
+keyboard layout with kitty keyboard settings  </p>
+<p t="1202080" d="7120">encoded to also add alternate unicode characters 
+um and in predicts expects we get the right thing  </p>
+<p t="1209200" d="5840">this is the reason we I had to test this because 
+every time I would fix a feature or fix a bug or  </p>
+<p t="1215040" d="8000">implement a feature I would regress some to me you 
+know very foreign layout that I I of course was  </p>
+<p t="1223040" d="6640">not just running I don&#39;t speak type Russian um and 
+and also getting the specific kitty layout is very  </p>
+<p t="1229680" d="6000">difficult so you know this is very common there&#39;s 
+Russian Japanese Chinese Hungarian like all sorts  </p>
+<p t="1235680" d="3920">of very language specific test cases in there 
+to make sure we constantly do the right thing  </p>
+<p t="1239600" d="5760">and I think because of this u Goi has one of the 
+most complete and stable sort of encoding uh key  </p>
+<p t="1245360" d="7120">encoding uh features out there and so this helped 
+a lot um and this is sort of the the key point of  </p>
+<p t="1252480" d="6400">isolating the side effects and basically every 
+section from here on out is going to continue to  </p>
+<p t="1258880" d="5200">show examples of this we&#39;re going to take snapshot 
+testing we&#39;re going to take isolating side effects  </p>
+<p t="1264080" d="6880">and we&#39;re going to bring them together to do 
+something more and more complicated all right GPUs  </p>
+<p t="1270960" d="10400">um what a crazy time for GPUs uh so uh thankfully 
+I I I don&#39;t work at OpenAI so I&#39;m not going to  </p>
+<p t="1281360" d="5360">talk about AI at all in this talk u I&#39;m just 
+going to talk about GPU programming in general  </p>
+<p t="1286720" d="5040">it could apply to AI but it in my case it 
+applies to rendering and some compute um but I  </p>
+<p t="1291760" d="8320">want to talk about GPU programming and GPU testing 
+actually so background uh Ghosty is a GPU rendered  </p>
+<p t="1300080" d="4240">terminal emulator and what that means is when you 
+run the terminal that main thing you see with your  </p>
+<p t="1304320" d="6400">cursor blinking that whole thing is just an image 
+that I&#39;m rendering via the GPU we also do a little  </p>
+<p t="1310720" d="6880">bit of compute on the GPU um it was my personally 
+it was my first foray into writing any kind of GPU  </p>
+<p t="1317600" d="6240">code starting a few years ago um prior to that I 
+I lived purely on the CPU and given that when I  </p>
+<p t="1323840" d="6160">started coming into it one of the first things 
+I asked was all right how do I test this um my  </p>
+<p t="1330000" d="4800">initial feeling in response was the classic can&#39;t 
+be tested this seemed like a very obvious thing  </p>
+<p t="1334800" d="4480">that I should spin up a VM and take screenshots 
+of i was rendering after all so that seemed to  </p>
+<p t="1339280" d="5600">be the right solution um but uh for years our 
+renderers didn&#39;t have unit tests and for years  </p>
+<p t="1344880" d="6480">similar to key encoding we would just whack-a-ole 
+regressions constantly in the renderer uh in the  </p>
+<p t="1351360" d="7520">GPU code and so finally I sat down and said I need 
+to figure this out uh resources on how to test  </p>
+<p t="1358880" d="6720">GPU logic is surprisingly scant like if you do a 
+web search of how to test GPUs it&#39;s one of those  </p>
+<p t="1365600" d="7040">rare things where Google the first page is just 
+like completely garbage there&#39;s one response that  </p>
+<p t="1372640" d="4800">uh has an idea that&#39;s kind of interesting but 
+it was just an idea that no one implemented so  </p>
+<p t="1377440" d="4240">um it kind of leads you in a direction that 
+you then have to figure out on your own um I  </p>
+<p t="1381680" d="8000">went from that to uh going to the Kronos group uh 
+Apple and Microsoft and downloading the reference  </p>
+<p t="1389680" d="6080">material for DirectX Direct 3D Metal uh and OpenGL 
+Vulcan and all their docs anything they could  </p>
+<p t="1395760" d="7440">provide me in big text format and I did command 
+F searching um LLVM assistance searching on that  </p>
+<p t="1403200" d="6800">um everything i looked for test verify snapshot 
+um uh st uh bug stability like I I looked for all  </p>
+<p t="1410000" d="5760">these um terms and the amazing thing is the total 
+reference material across those three vendors for  </p>
+<p t="1415760" d="6320">their language specification driver specifications 
+and so on is something like 4,000 pages of PDF and  </p>
+<p t="1422080" d="6800">I didn&#39;t get a single hit on any of those terms 
+like the word didn&#39;t pop up one time so as far  </p>
+<p t="1428880" d="7280">as I could find there are zero official resources 
+on how to do testing with GPUs um and very very  </p>
+<p t="1436160" d="6480">few people have even cared to ask the question at 
+least publicly to where it was indexed so that&#39;s  </p>
+<p t="1442640" d="6160">where I was left uh I took that mostly as a 
+challenge to see if well I feel pretty good  </p>
+<p t="1448800" d="5280">about testing i like testing maybe I could figure 
+this out and uh I think I did at least something  </p>
+<p t="1454080" d="4960">that worked for me pretty well um so this is where 
+I&#39;m just going to add a quick disclaimer that you  </p>
+<p t="1459040" d="3680">could probably tell based on my experience here 
+that I&#39;m not an expert on GPUs i never worked on  </p>
+<p t="1462720" d="5840">complicated 3D games u my terminal emulator is one 
+of the only things beyond like toy like Advent of  </p>
+<p t="1468560" d="5600">Code examples that ever used a GPU i&#39;m not quite 
+sure that my techniques here actually generalize  </p>
+<p t="1474160" d="7760">that well um in my defense uh GOI does have about 
+15,000 lines of renderer code split across Metal  </p>
+<p t="1481920" d="6000">and OpenGL um we have separate renderers for 
+both systems and uh that includes both the CPU  </p>
+<p t="1487920" d="5920">code and the the shaders for the GPU the shaders 
+are about 2,000 lines so 13,000 on the CPU 2,000  </p>
+<p t="1493840" d="5440">on the GPU um that that&#39;s what I was working 
+with that&#39;s what I was trying to test uh the  </p>
+<p t="1499280" d="5600">core realization I came up with here is that uh 
+GPU programming requires two sides i&#39;m going to  </p>
+<p t="1504880" d="4560">go into that background there&#39;s the CPU side to 
+prepare the data and then process the results  </p>
+<p t="1509440" d="6320">usually and the GPU part that actually you know 
+runs the shaders uh and I felt that we can test  </p>
+<p t="1515760" d="6720">each of those in isolation and specifically really 
+clearly a GPU is just a pure function evaluator  </p>
+<p t="1522480" d="4480">um which makes testing really easy but setting 
+up the workloads really hard which is kind of a  </p>
+<p t="1526960" d="5600">funny thing to run into um but let&#39;s go ahead and 
+look at this more visually and start with the GPU  </p>
+<p t="1532560" d="5600">side uh the CPU side um we could actually read 
+this basic thing um so as a point of background  </p>
+<p t="1538160" d="6160">for those less familiar with GPU programming um 
+the CPU do does have to do some work to prepare  </p>
+<p t="1544320" d="5360">uh the GPU the the CPU has to put together 
+the right data the right steps basically these  </p>
+<p t="1549680" d="5360">little job descriptions that it then eventually 
+offloads and submits to the GPU and says here&#39;s  </p>
+<p t="1555040" d="6000">a bunch of crap go do it and I&#39;ll come back or 
+you tell me when you&#39;re done i&#39;ll read this later  </p>
+<p t="1561040" d="5600">um that&#39;s that&#39;s the really general way to 
+think about a GPU um the work the CPU does  </p>
+<p t="1566640" d="5920">in preparation for the GPU can be roughly thought 
+of as this top function um there&#39;s it&#39;s a function  </p>
+<p t="1572560" d="5600">that takes in some sort of state um state of the 
+world some if you&#39;re doing rendering this might be  </p>
+<p t="1578160" d="6160">called the scene state you know it&#39;s what monsters 
+are on the level where are they where&#39;s the camera  </p>
+<p t="1584320" d="5760">where&#39;s the player um what planet am I on you know 
+like that&#39;s the scene state that exists it brings  </p>
+<p t="1590080" d="5040">in the scene state and as a result it produces 
+sort of three sets of values it produces a graph  </p>
+<p t="1595120" d="4800">so you get vertices and edges and it produces data 
+attachments for that graph which nodes need which  </p>
+<p t="1599920" d="7040">access to what data um and that&#39;s a GPU um the 
+render the graph is just a graph it has vertices  </p>
+<p t="1606960" d="5520">edges and the vertices are operations right it&#39;s 
+stuff like vertex shading fragment shading compute  </p>
+<p t="1612480" d="5120">shading um things like that edges are the data 
+dependencies between the steps the vertex shader  </p>
+<p t="1617600" d="5120">is going to produce some sort of output that the 
+fragment shader needs to bring in um or or um  </p>
+<p t="1622720" d="4240">the vertex shader needs the fragment shader needs 
+access to a certain texture things like that the  </p>
+<p t="1626960" d="6320">there&#39;s these edges that exist in the graph and 
+the data attachments are literally bite buffers um  </p>
+<p t="1633280" d="6480">historically you&#39;d probably call these textures uh 
+more modern graphics APIs out there Vulcan Metal  </p>
+<p t="1639760" d="4800">and later Direct 3D they all tend to really just 
+call these buffers now because it&#39;s really just a  </p>
+<p t="1644560" d="6400">set of bytes sometimes the bytes have structure to 
+them they&#39;re rgba with dimensions and stride and  </p>
+<p t="1650960" d="4560">you have a texture but sometimes they&#39;re just 
+bytes because you&#39;re just computing stuff um  </p>
+<p t="1655520" d="7440">so data is just bytes and therefore you could do 
+whatever you want with it so to test the CPU side  </p>
+<p t="1662960" d="5840">we have to apply that technique of isolating the 
+side effects in this case the side effects are all  </p>
+<p t="1668800" d="6880">the API calls to the GPU itself in order to submit 
+prepare and submit this workload and so what I was  </p>
+<p t="1675680" d="6800">what I ended up doing was creating an intermediary 
+where we bring in the scene scene state we produce  </p>
+<p t="1682480" d="5360">the graph and the data and then I assert that the 
+graph has the right shape which I have a bunch of  </p>
+<p t="1687840" d="4880">experience with Terraform and the data is I do 
+snapshot testing bringing that back because it&#39;s  </p>
+<p t="1692720" d="4640">just bytes and so we&#39;re able to do some structured 
+sort of snapshot verification on that and then  </p>
+<p t="1697360" d="4800">after that there&#39;s a small amount of simple 
+untested code which just translates the graph and  </p>
+<p t="1702160" d="5600">the data attachments into GPU API calls um that 
+stuff never really changes i&#39;m happy to keep it  </p>
+<p t="1707760" d="5280">untested until there&#39;s end toend tests and in this 
+way we&#39;re able to test that given a certain scene  </p>
+<p t="1713040" d="4480">state we&#39;re producing the right workloads for the 
+GPU but we&#39;re not sure the GPU is going to do the  </p>
+<p t="1717520" d="4960">right thing with that but that&#39;s this is still one 
+big part of the equation i mean this is 13 out of  </p>
+<p t="1722480" d="7360">the 15,000 lines of code that GOI does in order to 
+render a scene so um this is a big one then on the  </p>
+<p t="1729840" d="6880">GPU side it&#39;s visually much simpler gpus have no 
+access to disk they have no access to networking  </p>
+<p t="1736720" d="5520">they have no access to any other peripherals they 
+only have access to their own memory and so a GPU  </p>
+<p t="1742240" d="5360">by definition is pretty much just a pure function 
+evaluator it has some sort of computation it has  </p>
+<p t="1747600" d="5120">data and it outputs data and that&#39;s something 
+that&#39;s really juicy to test really easy to test  </p>
+<p t="1752720" d="3760">but the funny thing about it is like I said 
+the hard part is actually like submitting the  </p>
+<p t="1756480" d="6160">workload um so the general idea with with the 
+GPU side is I want to artificially construct  </p>
+<p t="1762640" d="5040">some set of input buffers that my pipeline is 
+going to expect I&#39;m going to ensure the output  </p>
+<p t="1767680" d="5360">buffers are CPU readable so instead of writing 
+to a frame buffer that might never come back to  </p>
+<p t="1773040" d="4400">the CPU you know it&#39;s going to render this screen 
+don&#39;t render the screen render to this other CPU  </p>
+<p t="1777440" d="5200">readable memory I have then I submit actual 
+GPU work we run unit tests on the CPU on the  </p>
+<p t="1782640" d="4480">CPU we&#39;re going to run unit tests for the GPU 
+on the GPU submit the actual GPU work and then  </p>
+<p t="1787120" d="4560">compare the output buffers just handwaving you 
+know snapshot testing actually parsing the data  </p>
+<p t="1791680" d="5680">whatever you want to do but compare the output 
+in some way uh that&#39;s the general idea it&#39;s hard  </p>
+<p t="1797360" d="6560">right so in practice what I found and what I&#39;ve 
+really only gotten to work well enough that I&#39;ve  </p>
+<p t="1803920" d="6160">shipped it is full render passes with snapshot 
+testing what I do is I artificially create the  </p>
+<p t="1810080" d="5760">scene state usually a very small terminal like 
+a 2x2 terminal um I send it to the actual GPU i  </p>
+<p t="1815840" d="5920">get an image out and then I compare images and 
+I expect pixel you know bite equivalent images  </p>
+<p t="1821760" d="5040">uh it sounds kind of like endto-end testing it 
+is in a certain way i would say it&#39;s not quite a  </p>
+<p t="1826800" d="6240">unit test it&#39;s it&#39;s more of an integration test 
+um but it&#39;s very I I think it&#39;s it&#39;s it&#39;s still  </p>
+<p t="1833040" d="6000">a very robust powerful test for two reasons 
+one it&#39;s much faster so getting a window made  </p>
+<p t="1839040" d="6640">submitting GPU work grabbing a screenshot and 
+and and uh and comparing it is is instant on  </p>
+<p t="1845680" d="6400">any modern computer uh it&#39;s really really fast and 
+it is very robust you&#39;re in this case we&#39;re really  </p>
+<p t="1852080" d="5520">tightly controlling the input scene state we&#39;re 
+running one render pass we&#39;re grabbing exactly  </p>
+<p t="1857600" d="4560">one frame of results out of the other side and 
+comparing against it we don&#39;t have to worry  </p>
+<p t="1862160" d="6240">about standard endto-end tests with timing and 
+synthesized inputs and you know window positions  </p>
+<p t="1868400" d="5120">and chroming and like all this other stuff around 
+the edges like we get exactly the image perfectly  </p>
+<p t="1873520" d="6240">cropped for what we&#39;re trying to compare and it&#39;s 
+a single frame so um it&#39;s very robust it works um  </p>
+<p t="1879760" d="5280">for the future I do want to test shaders and 
+more isolation and I&#39;ve already done a bunch  </p>
+<p t="1885040" d="4320">of this i&#39;m going to kind of go through a few of 
+the things I&#39;ve done as proof of concepts and they  </p>
+<p t="1889360" d="3840">work but they all have these trade-offs I&#39;m not 
+quite happy with so I haven&#39;t actually shipped  </p>
+<p t="1893200" d="4400">this in any way so that&#39;s my disclaimer for this 
+that the proof of concepts all do work though um  </p>
+<p t="1897600" d="5760">so the full render pass obviously tests a full 
+like input to image um but individual shaders  </p>
+<p t="1903360" d="4000">themselves have quite a lot of complexity or 
+can have quite a lot of complexity there&#39;s  </p>
+<p t="1907360" d="5040">conditionals there&#39;s loops there&#39;s obvious edge 
+cases that I see that I want to test in some way  </p>
+<p t="1912400" d="7200">um and it&#39;s sometimes hard to elicit those edge 
+cases through an initial scene state or at least  </p>
+<p t="1919600" d="6480">to visualize them in a resulting output state so 
+I want to get closer to a unit test with shaders  </p>
+<p t="1926080" d="4080">and so to do that I&#39;ve been trying a variety 
+of techniques um trying to figure out the best  </p>
+<p t="1930160" d="5920">way forward um again these are all things that I 
+haven&#39;t found a lot of people trying that much um  </p>
+<p t="1936080" d="3520">I&#39;m not going to talk about each in detail because 
+I&#39;m still learning quite a bit about it um but I&#39;m  </p>
+<p t="1939600" d="4400">going to just cover the highle ones people know 
+more details about this I&#39;d love to hear about it  </p>
+<p t="1944000" d="5920">um but for example sort of just a couple concepts 
+um OpenGL I know a lot of people are hyped about  </p>
+<p t="1949920" d="6160">Vulcan and things like that but OpenGL still works 
+opengl has this feature called transform feedback  </p>
+<p t="1956080" d="5040">and what it basically allows you to do is capture 
+the output of some shaders some types of shaders  </p>
+<p t="1961120" d="5040">not all of them into a CPU readable buffer it&#39;s 
+actually a really nice API cuz you literally just  </p>
+<p t="1966160" d="6080">as strings say the variables that you want and it 
+just grabs them and throws them in order into an  </p>
+<p t="1972240" d="7040">output buffer and that&#39;s perfect um I don&#39;t know 
+what this was made for uh I don&#39;t know i&#39;ve never  </p>
+<p t="1979280" d="5520">seen it i did a source graph search and things 
+like that i don&#39;t see it used as very few API  </p>
+<p t="1984800" d="5440">calls um it doesn&#39;t really exist in Vulcan so they 
+you know clearly there wasn&#39;t enough value to move  </p>
+<p t="1990240" d="4400">it move it forward but it is kind of perfect for 
+testing some kind of shaders and that&#39;s that&#39;s  </p>
+<p t="1994640" d="5520">an issue it only applies to some um on the metal 
+side metal doesn&#39;t have transform shaders neither  </p>
+<p t="2000160" d="6160">does direct 3D so um what I found I&#39;ve had to do 
+there is extract shared logic into compute shaders  </p>
+<p t="2006320" d="6400">so non-rendering just compute shaders um make each 
+side just call the shared library and then run it  </p>
+<p t="2012720" d="4800">through a compute shader and kind of build my own 
+transferred feedback mechanism um that requires a  </p>
+<p t="2017520" d="4640">lot more code that requires code restructuring of 
+GPU code which you know standard for testing but  </p>
+<p t="2022160" d="4960">isn&#39;t great um and uh it works that that&#39;s the 
+nice thing about that is that works for every  </p>
+<p t="2027120" d="4480">kind of shader no matter what um but you have to 
+be able to extract it into a compute uh shader  </p>
+<p t="2031600" d="4160">which I&#39;ve never found you can&#39;t do so um there&#39;s 
+a lot of promise here i unfortunately just didn&#39;t  </p>
+<p t="2035760" d="4800">get to a production state of the future site so 
+I don&#39;t know um hopefully one day I could blog or  </p>
+<p t="2040560" d="5440">talk about it and have it all figured out uh but 
+the I think the result of this is I feel confident  </p>
+<p t="2046000" d="5200">that we&#39;re now able to test our renderers um the 
+full render pass thing I have is very robust and  </p>
+<p t="2051200" d="4320">fast and uh you don&#39;t actually need a GPU like 
+hardware to do it because you could run it against  </p>
+<p t="2055520" d="3680">software drivers we don&#39;t we assume we could 
+assume the drivers work that we&#39;re not trying  </p>
+<p t="2059200" d="4720">to verify drivers here um so just run it against 
+software drivers and again we&#39;re just running one  </p>
+<p t="2063920" d="6400">frame so it&#39;s super fast um and uh yeah it&#39;s it&#39;s 
+interesting and I think it highlights snapshot  </p>
+<p t="2070320" d="7200">and isolate uh isolating side effects really well 
+okay the last sort of topic I want to talk about  </p>
+<p t="2077520" d="6320">is VM testing there are some things that do end up 
+requiring this specifically to test those yellow  </p>
+<p t="2083840" d="5120">boxes that I had earlier the only way to really 
+do it is to really make it happen and the only  </p>
+<p t="2088960" d="5600">way to simulate things like keyboard and mouse and 
+other types of events is through things like VMs  </p>
+<p t="2094560" d="3840">um not just keyboard or mouse right this is 
+also network failures stuff that Antithesis is  </p>
+<p t="2098400" d="4800">really good at um disk failures things like that 
+it&#39;s it&#39;s sort of best done through a hypervisor  </p>
+<p t="2103200" d="12400">layer uh I&#39;m going to apologize here because we&#39;re 
+going to mention Nicks [Applause] and I I know  </p>
+<p t="2115600" d="6960">a lot of people feel that Nick&#39;s enthusiasm is 
+pretty exhausting and don&#39;t want to hear about it  </p>
+<p t="2122560" d="11040">uh so I am sorry uh in my defense I feel pretty 
+confident that I have a good grasp about dev  </p>
+<p t="2133600" d="6160">test environments virtualization containerization 
+like it was my whole career for like 15 years and  </p>
+<p t="2139760" d="5280">I don&#39;t know any other technology that could 
+achieve what I&#39;m about to show you very well  </p>
+<p t="2145040" d="6720">so I&#39;m going to use Nyx and I&#39;m gonna and and 
+I&#39;m sorry but but not sorry at the same time  </p>
+<p t="2151760" d="7040">um okay so let&#39;s first talk about VM testing 
+without the next part okay um so if you&#39;re like  </p>
+<p t="2158800" d="6800">having an emotional reaction we&#39;ll start here 
+to Okay uh there are some things like I said  </p>
+<p t="2165600" d="6480">that just require an end toend test and VMs are 
+the best uh for that you can maybe get away with  </p>
+<p t="2172080" d="3680">containers but I&#39;m just use them interchangeably 
+if you want but in this case I&#39;m going to keep  </p>
+<p t="2175760" d="6160">keep using the word VM uh VM testing lets you 
+model really complex pretty much arbitrarily  </p>
+<p t="2181920" d="4640">complex states of the world um you know 
+specific kernel software versions specifically  </p>
+<p t="2186560" d="6480">the interplay between those um for me on the 
+desktop side it lets me simulate different local  </p>
+<p t="2193040" d="5280">um different keyboard layouts excuse me things 
+like that and uh you you sometimes just need them  </p>
+<p t="2198320" d="5920">so the idea is that you spin up you know a full 
+VM you actually run software synthesize events and  </p>
+<p t="2204240" d="6000">then somehow assert that what you wanted to happen 
+happened that&#39;s usually through screenshots or SSH  </p>
+<p t="2210240" d="4560">commands you know SSH commands would be like this 
+process is running this file exists this file has  </p>
+<p t="2214800" d="5840">this contents whatever but those are usually the 
+two mechanisms you do it okay now we bring in the  </p>
+<p t="2220640" d="6000">Nyx why do we have to bring in the Nyx i&#39;m glad we 
+could read this actually um so we I&#39;m bringing in  </p>
+<p t="2226640" d="6800">Nyx because Nyx provides a full firstparty testing 
+framework that has access to Nyx and these three  </p>
+<p t="2233440" d="4640">properties are really important because um 
+first party it&#39;s Nyx actually uses this to  </p>
+<p t="2238080" d="4880">test Nyx itself and so it&#39;s not going away it&#39;s 
+running every day it&#39;s running right now there&#39;s  </p>
+<p t="2242960" d="5360">thousands of jobs queued up right now um by the 
+Nyx project in order to run these types of tests  </p>
+<p t="2248320" d="4880">second it&#39;s a it&#39;s an actual test framework it 
+doesn&#39;t just define how to spin up a VM it has  </p>
+<p t="2253200" d="6000">a full API for writing tests and asserting they 
+pass um and that&#39;s important because it&#39;s not just  </p>
+<p t="2259200" d="5200">like run a Docker image or something like Docker 
+provides the runtime for a container but it&#39;s not  </p>
+<p t="2264400" d="3680">going to give you any of the tools to actually 
+test in that case this is giving you both sides  </p>
+<p t="2268080" d="7600">of the equation and then third oop sorry go back 
+one since it is powered by Nyx this is a benefit  </p>
+<p t="2275680" d="4320">because you get full access well the language is 
+probably a detriment i&#39;m going to be honest um  </p>
+<p t="2280000" d="6960">but the the access to Nyx packages is is a benefit 
+because you get access to basically every version  </p>
+<p t="2286960" d="6960">of every piece of semi-popular software that has 
+existed for the past decades um and this is really  </p>
+<p t="2293920" d="6320">important because you could pin specific versions 
+of everything down to kernel libby everything um  </p>
+<p t="2300240" d="6960">so this is the only way I found when the most 
+annoying desktop users of all time Debian users  </p>
+<p t="2307200" d="6480">um bring an ancient version of long-term support 
+software and say &quot;This thing doesn&#39;t work.&quot; This  </p>
+<p t="2313680" d="5600">is the only way I&#39;ve been able to actually verify 
+it works um so let&#39;s take a look at what this  </p>
+<p t="2319280" d="5520">looks like um the first step for any VM test is 
+actually define the machine um I put optional  </p>
+<p t="2324800" d="4240">pluralization because Nyx lets you define multiple 
+machines and do networking between them we&#39;re not  </p>
+<p t="2329040" d="5520">going to talk about that that&#39;s like a whole talk 
+it&#39;s probably like a whole degree um for machine  </p>
+<p t="2334560" d="6560">configuration it&#39;s just and these air quotes 
+are doing a lot of work um it is just a Nyx OS  </p>
+<p t="2341120" d="5680">configuration um you could put anything in there 
+that you would configure a full Nyx installation  </p>
+<p t="2346800" d="7760">with so that means like I said that means anything 
+kernels drivers uh users packages everything uh  </p>
+<p t="2354560" d="4880">step two is actually defining the tests uh the the 
+tests are written in Python they&#39;re not written in  </p>
+<p t="2359440" d="5920">Nyx so you actually put a string or embed a file 
+with your tests here and Nyx gives you this full  </p>
+<p t="2365360" d="4960">Python API that lets you gives you some nice 
+highle stuff like waiting for systemd units  </p>
+<p t="2370320" d="5440">since Nyx OS uses systemd um actually you could 
+even do OCR you could wait for certain text to  </p>
+<p t="2375760" d="5120">appear on the screen and it just handles that for 
+you um and it&#39;s just Python and one of the things  </p>
+<p t="2380880" d="4000">you get out of this is you actually can access 
+a ripple so you could have the VM and just use  </p>
+<p t="2384880" d="5520">the ripple to be playing around with your tests 
+so that&#39;s good we in this case we&#39;re defining a  </p>
+<p t="2390400" d="4480">test that the Alice user I forgot to mention this 
+the previous one we installed Firefox for Alice  </p>
+<p t="2394880" d="5040">um the Alice user has Firefox and Root does not 
+have Firefox obviously a toy example but you could  </p>
+<p t="2399920" d="7120">do anything here and then step three is you have 
+to run them um again handwaving going on here as  </p>
+<p t="2407040" d="4400">you have to do whenever you talk about Nix um but 
+there uh basically the important thing is you have  </p>
+<p t="2411440" d="7520">a mechanism built in to the framework runtime 
+to run the tests to get a ripple to debug the  </p>
+<p t="2418960" d="5840">tests to develop the tests uh to run a single 
+test everything is sort of like there for you  </p>
+<p t="2424800" d="6480">uh within a single command of some sort and 
+so this is just a full endto-end thing in  </p>
+<p t="2431280" d="7360">order to handle VM tests and like I said I just 
+haven&#39;t found any other thing that&#39;s focused  </p>
+<p t="2438640" d="5360">on providing this level of flexibility with 
+a focus on testing right we there&#39;s tons of  </p>
+<p t="2444000" d="5440">frameworks i I built some of them to spin 
+up machines spin up VMs um but not to just  </p>
+<p t="2449440" d="7040">complete the endto-end part of it uh in practice 
+what am I actually using NixosVMs for and again  </p>
+<p t="2456480" d="4480">stuff you really can&#39;t test without a full sandbox 
+environment um the thing that really triggered me  </p>
+<p t="2460960" d="7680">the thing that really made me do this was uh input 
+methods uh I&#39;m a fairly calm person but input  </p>
+<p t="2468640" d="6400">input methods on Linux made me pound the table a 
+few times um for those that don&#39;t know an input  </p>
+<p t="2475040" d="5680">method is basically any sort of uh how you input 
+sort of certain Asian languages emoji keyboards  </p>
+<p t="2480720" d="3920">are an input method it&#39;s it&#39;s the ability to 
+input any character that&#39;s not represented  </p>
+<p t="2484640" d="6240">on your physical keyboard is an input method um 
+handwriting as well as an input method um on Linux  </p>
+<p t="2490880" d="6320">the input method the input method framework 
+the windowing system/compositor they&#39;re all  </p>
+<p t="2497200" d="4640">developed by different people and this is where I 
+think the the the struggles of Linux really shine  </p>
+<p t="2501840" d="5920">because because of this very specific versions of 
+different things just behave wildly differently  </p>
+<p t="2507760" d="6400">um and it it drove me crazy so I needed to use 
+VM testing to test input methods that&#39;s that&#39;s  </p>
+<p t="2514160" d="4240">uh I love Linux i use Nixos but that&#39;s in contrast 
+to something like Apple where you could really  </p>
+<p t="2518400" d="5280">clearly tell there&#39;s some vertical mandate that 
+all these things must work together in lock step  </p>
+<p t="2523680" d="5600">so much easier as an app developer but you know 
+it&#39;s what I have to work with um and then there&#39;s  </p>
+<p t="2529280" d="4160">other stuff sort of desktop integrations making 
+sure that open and ghosty appears on rightclick  </p>
+<p t="2533440" d="3840">how can you possibly test that without actually 
+like taking a screenshot and right clicking and  </p>
+<p t="2537280" d="5760">taking a screenshot um these are things that 
+also just break constantly in Linux with various  </p>
+<p t="2543040" d="5040">version upgrades so perfect for VMs um there&#39;s a 
+lot of complaining about Linux up here but it&#39;s  </p>
+<p t="2548080" d="4800">just like this is the work you have to do to make 
+in my opinion a stable desktop uh app experience  </p>
+<p t="2552880" d="5200">for for desktop Linux uh I&#39;m just going to put 
+this here for later you know take a picture or  </p>
+<p t="2558080" d="4000">just download the slides later here are resources 
+where you could actually learn a lot more about  </p>
+<p t="2562080" d="5200">VM testing it&#39;s extremely powerful uh but like 
+everything in Nyx the learning curve is like a  </p>
+<p t="2567280" d="5760">sheer vertical cliff um so you know if you want 
+to traverse the wall from Game of Thrones then  </p>
+<p t="2573040" d="5520">this is uh the resources that you&#39;re going to 
+need to use i think the benefit is the payoff  </p>
+<p t="2578560" d="7280">from doing this for the right type of uh testing 
+that you need there&#39;s nothing that compares uh  </p>
+<p t="2585840" d="6480">and so that&#39;s it thank you i know we only covered 
+five topics here um but it I think it was a lot  </p>
+<p t="2592320" d="4640">uh I most importantly again if you got nothing 
+else out of it isolating side effects is a  </p>
+<p t="2596960" d="4160">super powerful technique and I wanted to 
+show multiple examples of that and that&#39;s  </p>
+<p t="2601120" d="8960">that&#39;s what I tried to do and if you want more 
+see the go for con talk from 2017 so thank you</p>
+<p t="2610080" d="405">[Music]</p>
+</body>
+</timedtext>

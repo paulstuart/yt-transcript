@@ -1,0 +1,2797 @@
+{
+  "wireMagic": "pb3",
+  "pens": [ {
+  
+  } ],
+  "wsWinStyles": [ {
+  
+  } ],
+  "wpWinPositions": [ {
+  
+  } ],
+  "events": [ {
+    "tStartMs": 5915,
+    "dDurationMs": 405,
+    "segs": [ {
+      "utf8": "[Music]"
+    } ]
+  }, {
+    "tStartMs": 6320,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "hello everyone thanks for coming in i'll I'll \ntry to make it positive I guess i think it's  "
+    } ]
+  }, {
+    "tStartMs": 10960,
+    "dDurationMs": 7520,
+    "segs": [ {
+      "utf8": "optimistic um but let's just dive right into \nit so this is something we've all heard before  "
+    } ]
+  }, {
+    "tStartMs": 18480,
+    "dDurationMs": 4720,
+    "segs": [ {
+      "utf8": "you know a PR is opened maybe it's trivial \nmaybe it's not trivial who knows maybe uh  "
+    } ]
+  }, {
+    "tStartMs": 23200,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "the author proactively said this maybe they \ndidn't maybe you ask why there aren't tests  "
+    } ]
+  }, {
+    "tStartMs": 27760,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "usually you'll see it this word this can't \nbe tested um often followed by the phrase but  "
+    } ]
+  }, {
+    "tStartMs": 33600,
+    "dDurationMs": 6080,
+    "segs": [ {
+      "utf8": "it's okay because I just verified it manually uh \nyou know I've said this before you've said this  "
+    } ]
+  }, {
+    "tStartMs": 39680,
+    "dDurationMs": 7440,
+    "segs": [ {
+      "utf8": "before someone in this room uh has probably said \nthis in the past 24 to 48 hours it's it's fine  "
+    } ]
+  }, {
+    "tStartMs": 47120,
+    "dDurationMs": 10480,
+    "segs": [ {
+      "utf8": "um and the truth however is usually this can't \nbe tested yet or re or replace yet with easily  "
+    } ]
+  }, {
+    "tStartMs": 57600,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "um and easily is okay because um sometimes you \ncan make the argument that something is could be  "
+    } ]
+  }, {
+    "tStartMs": 63760,
+    "dDurationMs": 6560,
+    "segs": [ {
+      "utf8": "tested but the work involved in testing it is not \nworth it tons of stuff like that exists maybe if  "
+    } ]
+  }, {
+    "tStartMs": 70320,
+    "dDurationMs": 4080,
+    "segs": [ {
+      "utf8": "there's a catastrophic bug it's not an issue maybe \nyou're just running this in you know reproducible  "
+    } ]
+  }, {
+    "tStartMs": 74400,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "environments it's not not a big deal that's all \nfine um there's loads of those situations this  "
+    } ]
+  }, {
+    "tStartMs": 80080,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "talk is not at all about when to test i'll let you \nmake those value decisions yourself um what I want  "
+    } ]
+  }, {
+    "tStartMs": 86240,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "to talk about is how things can be tested so my \ngoal with this talk is to really give you a tour  "
+    } ]
+  }, {
+    "tStartMs": 92640,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "of concepts and strategies that can be applied to \na variety of different situations try to give you  "
+    } ]
+  }, {
+    "tStartMs": 97680,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "some like pattern matching capability um and how \nyou might be able to you know apply those and I  "
+    } ]
+  }, {
+    "tStartMs": 103840,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "think it's very similar to I think all of us in \nhere would agree that there's value in learning  "
+    } ]
+  }, {
+    "tStartMs": 109360,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "many different programming languages even if you \nwork every day with only a single one learning  "
+    } ]
+  }, {
+    "tStartMs": 114240,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "multiple different languages tends to make you a \nbetter programmer um similarly I think that just  "
+    } ]
+  }, {
+    "tStartMs": 119760,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "being exposed to different testing challenges even \nif you may not directly hit the examples I show  "
+    } ]
+  }, {
+    "tStartMs": 125120,
+    "dDurationMs": 8400,
+    "segs": [ {
+      "utf8": "you I think it'll make everyone a better tester \num and so that's really my goal uh today okay so  "
+    } ]
+  }, {
+    "tStartMs": 133520,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "you understand the goals of talk why should you \nuh sort of listen to me what's my experience um  "
+    } ]
+  }, {
+    "tStartMs": 138160,
+    "dDurationMs": 4080,
+    "segs": [ {
+      "utf8": "I'll go through this relatively quickly um my \nbackground is I started a company called Hashuk  "
+    } ]
+  }, {
+    "tStartMs": 142240,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "Cororp um we made a bunch of tools i was part of \nall those initial engineering teams so um it's  "
+    } ]
+  }, {
+    "tStartMs": 148240,
+    "dDurationMs": 7200,
+    "segs": [ {
+      "utf8": "either I'm sorry or you're welcome i don't know uh \nif you love them feel free to tell me if you don't  "
+    } ]
+  }, {
+    "tStartMs": 155440,
+    "dDurationMs": 7280,
+    "segs": [ {
+      "utf8": "love them then like I didn't do it it was somebody \nelse um uh but yeah I did that for about 12 years  "
+    } ]
+  }, {
+    "tStartMs": 162720,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "um and and importantly uh I think I was part \nof a lot of the initial testing uh laying out  "
+    } ]
+  }, {
+    "tStartMs": 168240,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "a lot of the initial testing strategies for this \nsoftware and sort of some of the properties there  "
+    } ]
+  }, {
+    "tStartMs": 172720,
+    "dDurationMs": 7600,
+    "segs": [ {
+      "utf8": "they tended to be network systems mostly um there \nwas a large scale in terms of usually nodes or  "
+    } ]
+  }, {
+    "tStartMs": 180320,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "you know that kind of scale that dimension those \naxes um and there was security sensitivity since  "
+    } ]
+  }, {
+    "tStartMs": 185200,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "one of the things we made was vault um more \nrecently I left Tashi Cororp at the end of  "
+    } ]
+  }, {
+    "tStartMs": 189840,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "2023 if someone didn't know that um but more \nrecently uh for the past few years I've been  "
+    } ]
+  }, {
+    "tStartMs": 194480,
+    "dDurationMs": 4080,
+    "segs": [ {
+      "utf8": "working on a project called Ghosty which is a \nterminal emulator it's not a company it's just  "
+    } ]
+  }, {
+    "tStartMs": 198560,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "a passion project it's just for fun um but it \nhas dramatically different properties this is  "
+    } ]
+  }, {
+    "tStartMs": 204240,
+    "dDurationMs": 6640,
+    "segs": [ {
+      "utf8": "desktop software it's crossplatform across \nMac OS and Linux um it's has G uh excuse me  "
+    } ]
+  }, {
+    "tStartMs": 210880,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "GPU rendering in it and uh and I think this is \ninteresting because each of these experiences  "
+    } ]
+  }, {
+    "tStartMs": 217040,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "has given me these dramatically different testing \nenvironments and I'm someone who loves testing so  "
+    } ]
+  }, {
+    "tStartMs": 222640,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "I wanted to figure this out um and uh I want to \nshare sort of how how uh what I what I figured  "
+    } ]
+  }, {
+    "tStartMs": 228800,
+    "dDurationMs": 7120,
+    "segs": [ {
+      "utf8": "out over the past 15 years all right um so going \nback in 2017 I gave a talk at gophercon titled  "
+    } ]
+  }, {
+    "tStartMs": 235920,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "uh advanced testing with go and as the title and \nthen you may suggest this is fairly gosp specific  "
+    } ]
+  }, {
+    "tStartMs": 241200,
+    "dDurationMs": 6880,
+    "segs": [ {
+      "utf8": "um or this was heavily heavil a lot of examples \nwere go here um but uh over the years a lot of  "
+    } ]
+  }, {
+    "tStartMs": 248080,
+    "dDurationMs": 3520,
+    "segs": [ {
+      "utf8": "people have come up this is sort of one of the \nmost watched talks I've ever given u a lot of  "
+    } ]
+  }, {
+    "tStartMs": 251600,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "people have come to me and said even if I don't \nwrite go I found value in watching this talk and  "
+    } ]
+  }, {
+    "tStartMs": 257040,
+    "dDurationMs": 6080,
+    "segs": [ {
+      "utf8": "uh it's been almost 10 years and I felt that \nhaving a sequel to this talk would be a good  "
+    } ]
+  }, {
+    "tStartMs": 263120,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "idea because I've learned a lot more um I've \nexperienced more complex situations and and  "
+    } ]
+  }, {
+    "tStartMs": 268400,
+    "dDurationMs": 4000,
+    "segs": [ {
+      "utf8": "I was sort of cut short in this and I wanted to \ntalk about more but an important part of that is  "
+    } ]
+  }, {
+    "tStartMs": 272400,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "I'm trying not to overlap at all with this talk \nso there's one or one concept that overlaps with  "
+    } ]
+  }, {
+    "tStartMs": 278720,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "this only because we're going to use it in the \nfuture things I talk about but if some of the  "
+    } ]
+  }, {
+    "tStartMs": 283280,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "things I talk about maybe seem like I'm jumping \ninto something advanced uh this has a lot more  "
+    } ]
+  }, {
+    "tStartMs": 289200,
+    "dDurationMs": 4240,
+    "segs": [ {
+      "utf8": "even even though this has advanced in the title \nthis has a lot more elementary concepts and even  "
+    } ]
+  }, {
+    "tStartMs": 293440,
+    "dDurationMs": 4960,
+    "segs": [ {
+      "utf8": "if you don't write go like that if you like this \ntalk I think you'll you would like uh watching  "
+    } ]
+  }, {
+    "tStartMs": 298400,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "that one as well okay so let's start getting into \nit here's what we're taught right like in school  "
+    } ]
+  }, {
+    "tStartMs": 305360,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "or in testing chapters of programming books or \nsomething like that we're sort of taught that  "
+    } ]
+  }, {
+    "tStartMs": 310880,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "uh there's some operation there's some output \nyou run it and you expect or assert the out  "
+    } ]
+  }, {
+    "tStartMs": 316480,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "uh the out that output and some stuff is like \nthis and if the stuff if what you're doing is  "
+    } ]
+  }, {
+    "tStartMs": 322400,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "like this then great it's easy we all have a great \ntime and generally we'll write tests um but the  "
+    } ]
+  }, {
+    "tStartMs": 328000,
+    "dDurationMs": 7680,
+    "segs": [ {
+      "utf8": "issue is that let make sure you get this right the \nreality is that in a lot of real world cases you  "
+    } ]
+  }, {
+    "tStartMs": 335680,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "might run into something where AD is actually \nsubprocessing to a shell running BC for some  "
+    } ]
+  }, {
+    "tStartMs": 340960,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "reason and you wanted it to work on Windows and \nnow it doesn't work on Windows um this is silly  "
+    } ]
+  }, {
+    "tStartMs": 346080,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "this is not reality like the only ecosystem that \nwould possibly do this is probably JavaScript um  "
+    } ]
+  }, {
+    "tStartMs": 352560,
+    "dDurationMs": 7360,
+    "segs": [ {
+      "utf8": "uh but the whole point is that reality is actually \nmessy right like most tests really don't come down  "
+    } ]
+  }, {
+    "tStartMs": 359920,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "to that simple run a thing get an output you're \nhappy situation um at least in my experience a  "
+    } ]
+  }, {
+    "tStartMs": 366400,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "lot of the things that I actually care to work \ndon't fall into that category they fall into  "
+    } ]
+  }, {
+    "tStartMs": 371680,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "these categories where they have side effects or \nthere's a complex state of the world that needs to  "
+    } ]
+  }, {
+    "tStartMs": 377040,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "be created in order to even run it in the first \nplace um you know networking other devices like  "
+    } ]
+  }, {
+    "tStartMs": 382240,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "GPUs concurrency and so on and so forth the list \ngoes on and I'm not going to go into detail about  "
+    } ]
+  }, {
+    "tStartMs": 387040,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "this i just hope that people agree and and have \nnoticed this in their own uh their own code and  "
+    } ]
+  }, {
+    "tStartMs": 393200,
+    "dDurationMs": 3440,
+    "segs": [ {
+      "utf8": "a lot of these are what give rise to you you \nwork in one of these categories and say hey  "
+    } ]
+  }, {
+    "tStartMs": 396640,
+    "dDurationMs": 8080,
+    "segs": [ {
+      "utf8": "this couldn't be tested uh but you know it works \nmaybe okay so the last thing I want to talk about  "
+    } ]
+  }, {
+    "tStartMs": 404720,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "um one more setup slide before we sort of get \ninto it is the two sides to testing so there's  "
+    } ]
+  }, {
+    "tStartMs": 410400,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "two parts to testing they're both equally \nimportant um this is also going to be the  "
+    } ]
+  }, {
+    "tStartMs": 414800,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "slide format so if the slide header starts with a \ntest tube we're going to be talking about testing  "
+    } ]
+  }, {
+    "tStartMs": 419440,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "strategy if the t slide header starts with soap \nand bubbles uh we're going to be talking about  "
+    } ]
+  }, {
+    "tStartMs": 423920,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "testability so uh testing strategy doesn't need \nan explanation that's how to test something um  "
+    } ]
+  }, {
+    "tStartMs": 430160,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "without this test don't exist everyone gets this \none it's easy the second one is just as important  "
+    } ]
+  }, {
+    "tStartMs": 435360,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "but the one that I find regardless of engineering \nexperience gets ignored more often is testability  "
+    } ]
+  }, {
+    "tStartMs": 442320,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "um if software isn't made testable there actually \nare cases where you can say this can't be tested  "
+    } ]
+  }, {
+    "tStartMs": 448640,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "and you would be telling the truth um so you \nneed to pair testability with actual testing  "
+    } ]
+  }, {
+    "tStartMs": 454000,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "strategy in order to be able to test everything \nand the way you achieve testability generally are  "
+    } ]
+  }, {
+    "tStartMs": 459440,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "things like proper code structure uh making the \nright uh APIs available making something friendly  "
+    } ]
+  }, {
+    "tStartMs": 464640,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "for automation things like that um so I'm going to \nbe talking about both of these intermixed in this  "
+    } ]
+  }, {
+    "tStartMs": 469760,
+    "dDurationMs": 8240,
+    "segs": [ {
+      "utf8": "again with the the slide design uh guiding it in \norder to to get us to be able to test more things"
+    } ]
+  }, {
+    "tStartMs": 478000,
+    "dDurationMs": 4320,
+    "segs": [ {
+      "utf8": "all right so let's get started with our first \ntesting strategy oh another important point the  "
+    } ]
+  }, {
+    "tStartMs": 482320,
+    "dDurationMs": 8640,
+    "segs": [ {
+      "utf8": "slides are roughly in order of simplest to uh more \ncomplicated or more advanced so if you feel that  "
+    } ]
+  }, {
+    "tStartMs": 490960,
+    "dDurationMs": 4000,
+    "segs": [ {
+      "utf8": "some of this stuff is like oh this is obvious and \nthis whole talk is going to be obvious i suspect  "
+    } ]
+  }, {
+    "tStartMs": 494960,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "it won't i hope it won't but based on earlier \ntalks this is a pretty advanced group so maybe so  "
+    } ]
+  }, {
+    "tStartMs": 500080,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "um but let's get started with uh the first one \nsnapshot testing um sometimes this is also called  "
+    } ]
+  }, {
+    "tStartMs": 504960,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "uh golden files testing ground truth testing um \nother things like that um snapshot testing is I  "
+    } ]
+  }, {
+    "tStartMs": 510560,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "used to call it some of those phrases but I feel \nlike snapshot testing is more of the norm nowadays  "
+    } ]
+  }, {
+    "tStartMs": 514960,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "culturally so that's what I'm going to call it \nhere um the scenario where you want to do snapshot  "
+    } ]
+  }, {
+    "tStartMs": 519520,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "testing generally is when you have some sort \nof complex output format where programmatically  "
+    } ]
+  }, {
+    "tStartMs": 525040,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "coding the comparisons is difficult um that's I \nthink if you are familiar with snapshot testing  "
+    } ]
+  }, {
+    "tStartMs": 531520,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "the one that you'd be familiar with a lesser \ndiscussed scenario but I think possibly more  "
+    } ]
+  }, {
+    "tStartMs": 537040,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "powerful for snapshot testing is that it \noften gives you better diffs to understand  "
+    } ]
+  }, {
+    "tStartMs": 542320,
+    "dDurationMs": 7840,
+    "segs": [ {
+      "utf8": "uh why something failed and I'm going to show you \nan example of this so here's oh this came out way  "
+    } ]
+  }, {
+    "tStartMs": 550160,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "smaller than I expected um here's an example \ndirectly from Ghosty my terminal emulator um  "
+    } ]
+  }, {
+    "tStartMs": 556320,
+    "dDurationMs": 3920,
+    "segs": [ {
+      "utf8": "when I previewed this locally that image was \nreally small and the code was really big so  "
+    } ]
+  }, {
+    "tStartMs": 560240,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "I don't know um but um the code you don't need \nto read it the code is Zigg i'm going to use Zig  "
+    } ]
+  }, {
+    "tStartMs": 566080,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "examples in this this talk is totally language \nagnostic it doesn't matter so ignore that um  "
+    } ]
+  }, {
+    "tStartMs": 570480,
+    "dDurationMs": 6560,
+    "segs": [ {
+      "utf8": "but basically what we're doing here is GOC has an \nembedded sprite font within the terminal emulator  "
+    } ]
+  }, {
+    "tStartMs": 577040,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "there's a bunch of glyphs that terminals render \nthat depend on the grid size to be perfect so  "
+    } ]
+  }, {
+    "tStartMs": 581840,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "the ones you're probably most familiar with are \nPowerShell type glyphs like the arrows um if you  "
+    } ]
+  }, {
+    "tStartMs": 586880,
+    "dDurationMs": 3840,
+    "segs": [ {
+      "utf8": "end up using a font if you see this right now \nin your terminal you use a font and the arrows  "
+    } ]
+  }, {
+    "tStartMs": 590720,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "like don't quite perfectly match up with your \ngrid size um then the terminal is not doing  "
+    } ]
+  }, {
+    "tStartMs": 595600,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "this what Ghosti does is those glyph code points \nwe programmatically rasterize given the current  "
+    } ]
+  }, {
+    "tStartMs": 601760,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "grid dimensions so they're always pixel perfect \nthis is not uncommon a handful of terminals do  "
+    } ]
+  }, {
+    "tStartMs": 606320,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "this um but the issue is that how do you test this \nhow do we make sure it works specifically one of  "
+    } ]
+  }, {
+    "tStartMs": 611520,
+    "dDurationMs": 4720,
+    "segs": [ {
+      "utf8": "the first things we found was that we had an off \nby one error when the grid size was odd in either  "
+    } ]
+  }, {
+    "tStartMs": 616240,
+    "dDurationMs": 6800,
+    "segs": [ {
+      "utf8": "dimension and we were one pixel off and so one \nof the ways oh and also new glyphs are introduced  "
+    } ]
+  }, {
+    "tStartMs": 623040,
+    "dDurationMs": 3440,
+    "segs": [ {
+      "utf8": "all the time we've changed out the library of \nhow we rasterize and things like that how do we  "
+    } ]
+  }, {
+    "tStartMs": 626480,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "make sure we don't regress this stuff this is \na perfect case for snapshot testing what we do  "
+    } ]
+  }, {
+    "tStartMs": 631360,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "is we embed a we render a bit map of every glyph \nthat we programmatically rasterize we we commit  "
+    } ]
+  }, {
+    "tStartMs": 637760,
+    "dDurationMs": 4000,
+    "segs": [ {
+      "utf8": "that directly to the repository and we compare \nit pretty straightforward that's the snapshot  "
+    } ]
+  }, {
+    "tStartMs": 641760,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "and that's how we compare what the code was trying \nto show you there is that there's a basic step at  "
+    } ]
+  }, {
+    "tStartMs": 646240,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "the bottom where we read this ground truth we run \nthe actual rasterization and we just compare it  "
+    } ]
+  }, {
+    "tStartMs": 650880,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "there's nothing nothing fancy there but one of the \nthings I talked about is that one of the helpful  "
+    } ]
+  }, {
+    "tStartMs": 656800,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "properties of ground truth testing snapshot \ntesting is better diffs um and in this case  "
+    } ]
+  }, {
+    "tStartMs": 662160,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "since our comparison is an image we could apply \nstandard image diffing techniques to this and we  "
+    } ]
+  }, {
+    "tStartMs": 667840,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "do do this also in the repo so when the test fails \nwe also generate the diff and dump it to the file  "
+    } ]
+  }, {
+    "tStartMs": 672640,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "system as part of the test run um and again I \nthought this would be a little bit more readable  "
+    } ]
+  }, {
+    "tStartMs": 677280,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "um but what I did was I artificially modified \nour code to draw vertical bars one pixel off to  "
+    } ]
+  }, {
+    "tStartMs": 682160,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "the right it produced a failure and the diffs on \nthe right um it's a bit hard to see but there are  "
+    } ]
+  }, {
+    "tStartMs": 686640,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "some green lines in there um that's the diff that \ngets generated um and the thing that I want to  "
+    } ]
+  }, {
+    "tStartMs": 692320,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "point out here is that this is a more helpful diff \nbecause prior to this we did have some tests and  "
+    } ]
+  }, {
+    "tStartMs": 698320,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "it would just basically say it didn't match um or \nthis pixel in this place was wrong one thing that  "
+    } ]
+  }, {
+    "tStartMs": 704000,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "snapshot testing gives you is snapshots usually \nhave more context than a single assertion like yes  "
+    } ]
+  }, {
+    "tStartMs": 709360,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "this one pixel is wrong but here's all the pixels \nso you could see and usually standard assertions  "
+    } ]
+  }, {
+    "tStartMs": 713760,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "in like a unit test type environment don't also \ninclude the greater context and snapshots tend to  "
+    } ]
+  }, {
+    "tStartMs": 719200,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "so in this case I could see very clearly that \nvertical bars are an issue I could see it's  "
+    } ]
+  }, {
+    "tStartMs": 724400,
+    "dDurationMs": 4240,
+    "segs": [ {
+      "utf8": "across multiple glyphs and me with my experience \nwith the codebase when I see something like this  "
+    } ]
+  }, {
+    "tStartMs": 728640,
+    "dDurationMs": 6560,
+    "segs": [ {
+      "utf8": "immediately think some common function that draws \nvertical bars is wrong and that's what I ended up  "
+    } ]
+  }, {
+    "tStartMs": 735200,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "you know breaking here um this doesn't just apply \nto images Images make for an easy visual example  "
+    } ]
+  }, {
+    "tStartMs": 740400,
+    "dDurationMs": 7440,
+    "segs": [ {
+      "utf8": "um but for example uh for Terraform uh about a \ndecade ago uh one thing that we ran into was that  "
+    } ]
+  }, {
+    "tStartMs": 747840,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "uh the first step that Terraform does is builds \na resource graph that gets executed um and we  "
+    } ]
+  }, {
+    "tStartMs": 752400,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "had a bunch of tests around building that graph \nand we would get failures saying this expected  "
+    } ]
+  }, {
+    "tStartMs": 756800,
+    "dDurationMs": 4160,
+    "segs": [ {
+      "utf8": "node this expected edge doesn't exist and it \nwould be very difficult we were spending a lot  "
+    } ]
+  }, {
+    "tStartMs": 760960,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "of time as engineers figuring out what of the \ngraph changed so one of the things I changed  "
+    } ]
+  }, {
+    "tStartMs": 765360,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "was even though it wasn't hard to program those \nassertions the diffing was very hard for us so I  "
+    } ]
+  }, {
+    "tStartMs": 770800,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "ended up starting to dump the expected graph and \nthe graph we got and then doing uh generating a  "
+    } ]
+  }, {
+    "tStartMs": 777760,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "dot format that actually colored the edges that \nwere missing red the bonus edges green vertices  "
+    } ]
+  }, {
+    "tStartMs": 782640,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "so on then you could load the whole graph and and \ndebugging these things became much much easier um  "
+    } ]
+  }, {
+    "tStartMs": 788480,
+    "dDurationMs": 3840,
+    "segs": [ {
+      "utf8": "that was actually a text diffing format you \ncould render that into an image but um that  "
+    } ]
+  }, {
+    "tStartMs": 792320,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "was just text stiffing again since we're missing \none verticy but we could see all the vertices the  "
+    } ]
+  }, {
+    "tStartMs": 796800,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "greater context around it uh debugging became \neasier so I think this is actually the bigger  "
+    } ]
+  }, {
+    "tStartMs": 801840,
+    "dDurationMs": 7120,
+    "segs": [ {
+      "utf8": "benefit of snapshot testing uh um but something to \nkeep in mind okay this next section I didn't mean  "
+    } ]
+  }, {
+    "tStartMs": 808960,
+    "dDurationMs": 7680,
+    "segs": [ {
+      "utf8": "to keep in here so I'm actually going to skip it \num uh you could that one overlaps as well with the  "
+    } ]
+  }, {
+    "tStartMs": 816640,
+    "dDurationMs": 3520,
+    "segs": [ {
+      "utf8": "uh gopher con talk so you could you could \nlook into that one it was also kind of like  "
+    } ]
+  }, {
+    "tStartMs": 820160,
+    "dDurationMs": 7120,
+    "segs": [ {
+      "utf8": "a opinionated one that people tend to get upset \nabout so it's fine we should skip it anyway um  "
+    } ]
+  }, {
+    "tStartMs": 827280,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "okay let's talk about a testability subject \nso soap and bubbles um isolating side effects  "
+    } ]
+  }, {
+    "tStartMs": 833520,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "i actually think if if there's no other part of \nthis talk that you pay attention to this is the  "
+    } ]
+  }, {
+    "tStartMs": 838160,
+    "dDurationMs": 7920,
+    "segs": [ {
+      "utf8": "number one force multiplying strategy that sort of \nexists to make code testable um this comes up over  "
+    } ]
+  }, {
+    "tStartMs": 846080,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "and over in different contexts and the scenario is \nthis uh you have some sort of behavior you want to  "
+    } ]
+  }, {
+    "tStartMs": 852000,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "test but it's reliant on some sort of external \nIO or otherwise complex system that's sort of  "
+    } ]
+  }, {
+    "tStartMs": 857440,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "filled with side effect type behavior um and this \nis a really common case of this can't be tested  "
+    } ]
+  }, {
+    "tStartMs": 863200,
+    "dDurationMs": 7120,
+    "segs": [ {
+      "utf8": "um and what you're looking for the goal with this \nis within this IO complexity state soup you're  "
+    } ]
+  }, {
+    "tStartMs": 870320,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "trying to find the purely functional behavior \nstuck in there extract it out reorder things  "
+    } ]
+  }, {
+    "tStartMs": 876160,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "in order to get something that you could mostly \ntest in this case you could usually get most of  "
+    } ]
+  }, {
+    "tStartMs": 881760,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "the complexity tested um as a result of this what \nyou get is something that is obviously testable  "
+    } ]
+  }, {
+    "tStartMs": 888160,
+    "dDurationMs": 3760,
+    "segs": [ {
+      "utf8": "and I'm going to show you an example of this \nyou get something that's obviously testable but  "
+    } ]
+  }, {
+    "tStartMs": 891920,
+    "dDurationMs": 6880,
+    "segs": [ {
+      "utf8": "it becomes a garbage in garbage out type of test \nand what I mean by that is you can't in this case  "
+    } ]
+  }, {
+    "tStartMs": 898800,
+    "dDurationMs": 6640,
+    "segs": [ {
+      "utf8": "um simulate the external sidey things so you're \ngoing to artificially provide those inputs and  "
+    } ]
+  }, {
+    "tStartMs": 905440,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "so if you provide garbage and you test garbage \nyou're going to get garbage out you need to make  "
+    } ]
+  }, {
+    "tStartMs": 910000,
+    "dDurationMs": 4000,
+    "segs": [ {
+      "utf8": "sure that the inputs that you're going to be \nproviding to these sorts of tests are actually  "
+    } ]
+  }, {
+    "tStartMs": 914000,
+    "dDurationMs": 8080,
+    "segs": [ {
+      "utf8": "realistic in real world um and again I'm that's \nconceptual let's see it in practice okay so here  "
+    } ]
+  }, {
+    "tStartMs": 922080,
+    "dDurationMs": 3600,
+    "segs": [ {
+      "utf8": "is something we're going to start visually and \nthen see code but I actually doubt we're going  "
+    } ]
+  }, {
+    "tStartMs": 925680,
+    "dDurationMs": 6080,
+    "segs": [ {
+      "utf8": "to see any code given the slide sizes um but \nlet's try to understand this visually um here's  "
+    } ]
+  }, {
+    "tStartMs": 931760,
+    "dDurationMs": 6880,
+    "segs": [ {
+      "utf8": "a simplified but real example from GOI again one \nof the things a terminal emulator has to do is  "
+    } ]
+  }, {
+    "tStartMs": 938640,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "uh probably the main thing that it has to do is \nwhen you press something on the keyboard it has  "
+    } ]
+  }, {
+    "tStartMs": 943520,
+    "dDurationMs": 4080,
+    "segs": [ {
+      "utf8": "to encode that into some format which is then \nsent to your shell or whatever running program  "
+    } ]
+  }, {
+    "tStartMs": 947600,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "and then it does whatever you know basic things \nlike if you press controlr at your shell prompt  "
+    } ]
+  }, {
+    "tStartMs": 952000,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "you tend to expect a reverse search to show up \num so on and so forth early versions of Ghosti  "
+    } ]
+  }, {
+    "tStartMs": 958160,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "uh had a keyboard input handler that looked like \nthe above image um basically what would happen  "
+    } ]
+  }, {
+    "tStartMs": 962640,
+    "dDurationMs": 4960,
+    "segs": [ {
+      "utf8": "here is a user would press a key we would read \nmouse state which seems odd but depending on mouse  "
+    } ]
+  }, {
+    "tStartMs": 967600,
+    "dDurationMs": 3840,
+    "segs": [ {
+      "utf8": "state it actually affects whether a key should be \nencoded at all like if you're actually actively  "
+    } ]
+  }, {
+    "tStartMs": 971440,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "highlighting something and you press uh press \ncertain keys you might want to move the highlight  "
+    } ]
+  }, {
+    "tStartMs": 976560,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "shift the highlight things like that so we would \nfirst grab mouse state check respond in some way  "
+    } ]
+  }, {
+    "tStartMs": 981920,
+    "dDurationMs": 4160,
+    "segs": [ {
+      "utf8": "then we would check keyboard state because we need \nto know what keys are pressed what modifiers are  "
+    } ]
+  }, {
+    "tStartMs": 986080,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "pressed is it a repeat is it a first press you \nknow things like that um do stuff around that  "
+    } ]
+  }, {
+    "tStartMs": 991440,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "then we would read terminal settings there's a \nvariety of settings that affect how it's encoded  "
+    } ]
+  }, {
+    "tStartMs": 995920,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "are we doing legacy encoding kitty encoding within \neach of those are we encoding alternate unicode  "
+    } ]
+  }, {
+    "tStartMs": 1002160,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "code points are we encoding control is you know \ndifferently there there's a bunch of stuff and  "
+    } ]
+  }, {
+    "tStartMs": 1006640,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "then finally we encode the key and then write it \nout to the actual PTY that we have uh and this  "
+    } ]
+  }, {
+    "tStartMs": 1011760,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "was untested because setting up mouse keyboard \nstate stuff like that uh is non-trivial and I  "
+    } ]
+  }, {
+    "tStartMs": 1017600,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "originally approached this as oh this isn't \na testable thing um and uh I punted it to a  "
+    } ]
+  }, {
+    "tStartMs": 1023840,
+    "dDurationMs": 4240,
+    "segs": [ {
+      "utf8": "full endto-end test i figured one day I would \nprobably spin up a VM or something synthesize  "
+    } ]
+  }, {
+    "tStartMs": 1028080,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "inputs and assert something um I just punted it \naway like we'll figure it out later uh but then  "
+    } ]
+  }, {
+    "tStartMs": 1035040,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "uh I sort of got punched in the face enough with \nthis code uh constant regressions happening here  "
+    } ]
+  }, {
+    "tStartMs": 1040160,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "a lot of complexity that I realized I had to do \nsomething even if that something was that VMbased  "
+    } ]
+  }, {
+    "tStartMs": 1045200,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "test right now and I I took an a I actually sat \ndown and focused on I need to make this testable  "
+    } ]
+  }, {
+    "tStartMs": 1050560,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "because this can't go on um and what I realized \nis what these colors are showing if you could  "
+    } ]
+  }, {
+    "tStartMs": 1055120,
+    "dDurationMs": 7120,
+    "segs": [ {
+      "utf8": "see the colors um the yellow is the stuff that's \ndependent on external logic and the green is the  "
+    } ]
+  }, {
+    "tStartMs": 1062240,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "stuff that doesn't need any is is sort of pure \nit just has some inputs and gives you a set of  "
+    } ]
+  }, {
+    "tStartMs": 1067120,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "outputs and doesn't touch any external systems and \nit's really easy to see here cuz it's colorized  "
+    } ]
+  }, {
+    "tStartMs": 1072960,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "and I simplified it into distinct categories of \nfunction calls and also made it alternating um but  "
+    } ]
+  }, {
+    "tStartMs": 1078640,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "hopefully people could understand that the reality \nof this function at the time was that all of this  "
+    } ]
+  }, {
+    "tStartMs": 1083440,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "was intermixed and we would grab state when we \nneeded it and run conditionals on it uh and it  "
+    } ]
+  }, {
+    "tStartMs": 1088000,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "wasn't at least to me uh it took me a few hours of \nreally staring at this code to to see the shape of  "
+    } ]
+  }, {
+    "tStartMs": 1093680,
+    "dDurationMs": 7200,
+    "segs": [ {
+      "utf8": "suddenly something emerge and what I saw emerge \nwas um this at the bottom if I actually took all  "
+    } ]
+  }, {
+    "tStartMs": 1100880,
+    "dDurationMs": 4960,
+    "segs": [ {
+      "utf8": "of the stuff that grabbed external state moved \nit to the top the sort of turn it into a read  "
+    } ]
+  }, {
+    "tStartMs": 1105840,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "process write order then I could isolate that \nyou know provide artificial inputs there test  "
+    } ]
+  }, {
+    "tStartMs": 1112800,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "this green thing that is pure just has inputs \nand gives you an output uh and then it becomes  "
+    } ]
+  }, {
+    "tStartMs": 1117920,
+    "dDurationMs": 7600,
+    "segs": [ {
+      "utf8": "that testing 101 you know expect add 1 plus 2 \nequals 3 sort of environment and and in this  "
+    } ]
+  }, {
+    "tStartMs": 1125520,
+    "dDurationMs": 4320,
+    "segs": [ {
+      "utf8": "case most of the complexity most of the bugs most \nof the issues was in this green thing so we were  "
+    } ]
+  }, {
+    "tStartMs": 1129840,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "able to really dramatically eliminate a bunch of \nissues and also that made it much easier to fuzz  "
+    } ]
+  }, {
+    "tStartMs": 1135120,
+    "dDurationMs": 7440,
+    "segs": [ {
+      "utf8": "and things like that um and I'm not going to talk \nabout fuzzing in this there's enough of that here"
+    } ]
+  }, {
+    "tStartMs": 1142560,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "yep that's what I expected um this is the actual \ncode from the key encoder i wish you could see the  "
+    } ]
+  }, {
+    "tStartMs": 1148000,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "bottom the bottom is more important but um the \ntop just know that each line I think you could  "
+    } ]
+  }, {
+    "tStartMs": 1152800,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "all see lines just not the text that's in the \nline each line is a piece of state whether it's  "
+    } ]
+  }, {
+    "tStartMs": 1158560,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "structure a boolean an integer a character um \nit's a piece of state that's needed to do the  "
+    } ]
+  }, {
+    "tStartMs": 1164880,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "key encoding and what I'm just trying to visualize \nhere is how much state is actually required for a  "
+    } ]
+  }, {
+    "tStartMs": 1169920,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "terminal to produce a valid key encoding there's \nsomething like in total there's something like  "
+    } ]
+  }, {
+    "tStartMs": 1174800,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "15 different fields here some of it is produced \nby the operating system some of it's produced by  "
+    } ]
+  }, {
+    "tStartMs": 1179440,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "the terminal its internal settings um but the \nbottom is an actual test I copied out directly  "
+    } ]
+  }, {
+    "tStartMs": 1185600,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "just verbatim zero edits to show the types of \nregressions that we can now test against and  "
+    } ]
+  }, {
+    "tStartMs": 1191040,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "what the bottom test is doing just believe me and \nyou could look at the slides later uh it's testing  "
+    } ]
+  }, {
+    "tStartMs": 1196560,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "how we encode a certain input from a Russian \nkeyboard layout with kitty keyboard settings  "
+    } ]
+  }, {
+    "tStartMs": 1202080,
+    "dDurationMs": 7120,
+    "segs": [ {
+      "utf8": "encoded to also add alternate unicode characters \num and in predicts expects we get the right thing  "
+    } ]
+  }, {
+    "tStartMs": 1209200,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "this is the reason we I had to test this because \nevery time I would fix a feature or fix a bug or  "
+    } ]
+  }, {
+    "tStartMs": 1215040,
+    "dDurationMs": 8000,
+    "segs": [ {
+      "utf8": "implement a feature I would regress some to me you \nknow very foreign layout that I I of course was  "
+    } ]
+  }, {
+    "tStartMs": 1223040,
+    "dDurationMs": 6640,
+    "segs": [ {
+      "utf8": "not just running I don't speak type Russian um and \nand also getting the specific kitty layout is very  "
+    } ]
+  }, {
+    "tStartMs": 1229680,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "difficult so you know this is very common there's \nRussian Japanese Chinese Hungarian like all sorts  "
+    } ]
+  }, {
+    "tStartMs": 1235680,
+    "dDurationMs": 3920,
+    "segs": [ {
+      "utf8": "of very language specific test cases in there \nto make sure we constantly do the right thing  "
+    } ]
+  }, {
+    "tStartMs": 1239600,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "and I think because of this u Goi has one of the \nmost complete and stable sort of encoding uh key  "
+    } ]
+  }, {
+    "tStartMs": 1245360,
+    "dDurationMs": 7120,
+    "segs": [ {
+      "utf8": "encoding uh features out there and so this helped \na lot um and this is sort of the the key point of  "
+    } ]
+  }, {
+    "tStartMs": 1252480,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "isolating the side effects and basically every \nsection from here on out is going to continue to  "
+    } ]
+  }, {
+    "tStartMs": 1258880,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "show examples of this we're going to take snapshot \ntesting we're going to take isolating side effects  "
+    } ]
+  }, {
+    "tStartMs": 1264080,
+    "dDurationMs": 6880,
+    "segs": [ {
+      "utf8": "and we're going to bring them together to do \nsomething more and more complicated all right GPUs  "
+    } ]
+  }, {
+    "tStartMs": 1270960,
+    "dDurationMs": 10400,
+    "segs": [ {
+      "utf8": "um what a crazy time for GPUs uh so uh thankfully \nI I I don't work at OpenAI so I'm not going to  "
+    } ]
+  }, {
+    "tStartMs": 1281360,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "talk about AI at all in this talk u I'm just \ngoing to talk about GPU programming in general  "
+    } ]
+  }, {
+    "tStartMs": 1286720,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "it could apply to AI but it in my case it \napplies to rendering and some compute um but I  "
+    } ]
+  }, {
+    "tStartMs": 1291760,
+    "dDurationMs": 8320,
+    "segs": [ {
+      "utf8": "want to talk about GPU programming and GPU testing \nactually so background uh Ghosty is a GPU rendered  "
+    } ]
+  }, {
+    "tStartMs": 1300080,
+    "dDurationMs": 4240,
+    "segs": [ {
+      "utf8": "terminal emulator and what that means is when you \nrun the terminal that main thing you see with your  "
+    } ]
+  }, {
+    "tStartMs": 1304320,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "cursor blinking that whole thing is just an image \nthat I'm rendering via the GPU we also do a little  "
+    } ]
+  }, {
+    "tStartMs": 1310720,
+    "dDurationMs": 6880,
+    "segs": [ {
+      "utf8": "bit of compute on the GPU um it was my personally \nit was my first foray into writing any kind of GPU  "
+    } ]
+  }, {
+    "tStartMs": 1317600,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "code starting a few years ago um prior to that I \nI lived purely on the CPU and given that when I  "
+    } ]
+  }, {
+    "tStartMs": 1323840,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "started coming into it one of the first things \nI asked was all right how do I test this um my  "
+    } ]
+  }, {
+    "tStartMs": 1330000,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "initial feeling in response was the classic can't \nbe tested this seemed like a very obvious thing  "
+    } ]
+  }, {
+    "tStartMs": 1334800,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "that I should spin up a VM and take screenshots \nof i was rendering after all so that seemed to  "
+    } ]
+  }, {
+    "tStartMs": 1339280,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "be the right solution um but uh for years our \nrenderers didn't have unit tests and for years  "
+    } ]
+  }, {
+    "tStartMs": 1344880,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "similar to key encoding we would just whack-a-ole \nregressions constantly in the renderer uh in the  "
+    } ]
+  }, {
+    "tStartMs": 1351360,
+    "dDurationMs": 7520,
+    "segs": [ {
+      "utf8": "GPU code and so finally I sat down and said I need \nto figure this out uh resources on how to test  "
+    } ]
+  }, {
+    "tStartMs": 1358880,
+    "dDurationMs": 6720,
+    "segs": [ {
+      "utf8": "GPU logic is surprisingly scant like if you do a \nweb search of how to test GPUs it's one of those  "
+    } ]
+  }, {
+    "tStartMs": 1365600,
+    "dDurationMs": 7040,
+    "segs": [ {
+      "utf8": "rare things where Google the first page is just \nlike completely garbage there's one response that  "
+    } ]
+  }, {
+    "tStartMs": 1372640,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "uh has an idea that's kind of interesting but \nit was just an idea that no one implemented so  "
+    } ]
+  }, {
+    "tStartMs": 1377440,
+    "dDurationMs": 4240,
+    "segs": [ {
+      "utf8": "um it kind of leads you in a direction that \nyou then have to figure out on your own um I  "
+    } ]
+  }, {
+    "tStartMs": 1381680,
+    "dDurationMs": 8000,
+    "segs": [ {
+      "utf8": "went from that to uh going to the Kronos group uh \nApple and Microsoft and downloading the reference  "
+    } ]
+  }, {
+    "tStartMs": 1389680,
+    "dDurationMs": 6080,
+    "segs": [ {
+      "utf8": "material for DirectX Direct 3D Metal uh and OpenGL \nVulcan and all their docs anything they could  "
+    } ]
+  }, {
+    "tStartMs": 1395760,
+    "dDurationMs": 7440,
+    "segs": [ {
+      "utf8": "provide me in big text format and I did command \nF searching um LLVM assistance searching on that  "
+    } ]
+  }, {
+    "tStartMs": 1403200,
+    "dDurationMs": 6800,
+    "segs": [ {
+      "utf8": "um everything i looked for test verify snapshot \num uh st uh bug stability like I I looked for all  "
+    } ]
+  }, {
+    "tStartMs": 1410000,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "these um terms and the amazing thing is the total \nreference material across those three vendors for  "
+    } ]
+  }, {
+    "tStartMs": 1415760,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "their language specification driver specifications \nand so on is something like 4,000 pages of PDF and  "
+    } ]
+  }, {
+    "tStartMs": 1422080,
+    "dDurationMs": 6800,
+    "segs": [ {
+      "utf8": "I didn't get a single hit on any of those terms \nlike the word didn't pop up one time so as far  "
+    } ]
+  }, {
+    "tStartMs": 1428880,
+    "dDurationMs": 7280,
+    "segs": [ {
+      "utf8": "as I could find there are zero official resources \non how to do testing with GPUs um and very very  "
+    } ]
+  }, {
+    "tStartMs": 1436160,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "few people have even cared to ask the question at \nleast publicly to where it was indexed so that's  "
+    } ]
+  }, {
+    "tStartMs": 1442640,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "where I was left uh I took that mostly as a \nchallenge to see if well I feel pretty good  "
+    } ]
+  }, {
+    "tStartMs": 1448800,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "about testing i like testing maybe I could figure \nthis out and uh I think I did at least something  "
+    } ]
+  }, {
+    "tStartMs": 1454080,
+    "dDurationMs": 4960,
+    "segs": [ {
+      "utf8": "that worked for me pretty well um so this is where \nI'm just going to add a quick disclaimer that you  "
+    } ]
+  }, {
+    "tStartMs": 1459040,
+    "dDurationMs": 3680,
+    "segs": [ {
+      "utf8": "could probably tell based on my experience here \nthat I'm not an expert on GPUs i never worked on  "
+    } ]
+  }, {
+    "tStartMs": 1462720,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "complicated 3D games u my terminal emulator is one \nof the only things beyond like toy like Advent of  "
+    } ]
+  }, {
+    "tStartMs": 1468560,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "Code examples that ever used a GPU i'm not quite \nsure that my techniques here actually generalize  "
+    } ]
+  }, {
+    "tStartMs": 1474160,
+    "dDurationMs": 7760,
+    "segs": [ {
+      "utf8": "that well um in my defense uh GOI does have about \n15,000 lines of renderer code split across Metal  "
+    } ]
+  }, {
+    "tStartMs": 1481920,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "and OpenGL um we have separate renderers for \nboth systems and uh that includes both the CPU  "
+    } ]
+  }, {
+    "tStartMs": 1487920,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "code and the the shaders for the GPU the shaders \nare about 2,000 lines so 13,000 on the CPU 2,000  "
+    } ]
+  }, {
+    "tStartMs": 1493840,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "on the GPU um that that's what I was working \nwith that's what I was trying to test uh the  "
+    } ]
+  }, {
+    "tStartMs": 1499280,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "core realization I came up with here is that uh \nGPU programming requires two sides i'm going to  "
+    } ]
+  }, {
+    "tStartMs": 1504880,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "go into that background there's the CPU side to \nprepare the data and then process the results  "
+    } ]
+  }, {
+    "tStartMs": 1509440,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "usually and the GPU part that actually you know \nruns the shaders uh and I felt that we can test  "
+    } ]
+  }, {
+    "tStartMs": 1515760,
+    "dDurationMs": 6720,
+    "segs": [ {
+      "utf8": "each of those in isolation and specifically really \nclearly a GPU is just a pure function evaluator  "
+    } ]
+  }, {
+    "tStartMs": 1522480,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "um which makes testing really easy but setting \nup the workloads really hard which is kind of a  "
+    } ]
+  }, {
+    "tStartMs": 1526960,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "funny thing to run into um but let's go ahead and \nlook at this more visually and start with the GPU  "
+    } ]
+  }, {
+    "tStartMs": 1532560,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "side uh the CPU side um we could actually read \nthis basic thing um so as a point of background  "
+    } ]
+  }, {
+    "tStartMs": 1538160,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "for those less familiar with GPU programming um \nthe CPU do does have to do some work to prepare  "
+    } ]
+  }, {
+    "tStartMs": 1544320,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "uh the GPU the the CPU has to put together \nthe right data the right steps basically these  "
+    } ]
+  }, {
+    "tStartMs": 1549680,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "little job descriptions that it then eventually \noffloads and submits to the GPU and says here's  "
+    } ]
+  }, {
+    "tStartMs": 1555040,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "a bunch of crap go do it and I'll come back or \nyou tell me when you're done i'll read this later  "
+    } ]
+  }, {
+    "tStartMs": 1561040,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "um that's that's the really general way to \nthink about a GPU um the work the CPU does  "
+    } ]
+  }, {
+    "tStartMs": 1566640,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "in preparation for the GPU can be roughly thought \nof as this top function um there's it's a function  "
+    } ]
+  }, {
+    "tStartMs": 1572560,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "that takes in some sort of state um state of the \nworld some if you're doing rendering this might be  "
+    } ]
+  }, {
+    "tStartMs": 1578160,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "called the scene state you know it's what monsters \nare on the level where are they where's the camera  "
+    } ]
+  }, {
+    "tStartMs": 1584320,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "where's the player um what planet am I on you know \nlike that's the scene state that exists it brings  "
+    } ]
+  }, {
+    "tStartMs": 1590080,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "in the scene state and as a result it produces \nsort of three sets of values it produces a graph  "
+    } ]
+  }, {
+    "tStartMs": 1595120,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "so you get vertices and edges and it produces data \nattachments for that graph which nodes need which  "
+    } ]
+  }, {
+    "tStartMs": 1599920,
+    "dDurationMs": 7040,
+    "segs": [ {
+      "utf8": "access to what data um and that's a GPU um the \nrender the graph is just a graph it has vertices  "
+    } ]
+  }, {
+    "tStartMs": 1606960,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "edges and the vertices are operations right it's \nstuff like vertex shading fragment shading compute  "
+    } ]
+  }, {
+    "tStartMs": 1612480,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "shading um things like that edges are the data \ndependencies between the steps the vertex shader  "
+    } ]
+  }, {
+    "tStartMs": 1617600,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "is going to produce some sort of output that the \nfragment shader needs to bring in um or or um  "
+    } ]
+  }, {
+    "tStartMs": 1622720,
+    "dDurationMs": 4240,
+    "segs": [ {
+      "utf8": "the vertex shader needs the fragment shader needs \naccess to a certain texture things like that the  "
+    } ]
+  }, {
+    "tStartMs": 1626960,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "there's these edges that exist in the graph and \nthe data attachments are literally bite buffers um  "
+    } ]
+  }, {
+    "tStartMs": 1633280,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "historically you'd probably call these textures uh \nmore modern graphics APIs out there Vulcan Metal  "
+    } ]
+  }, {
+    "tStartMs": 1639760,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "and later Direct 3D they all tend to really just \ncall these buffers now because it's really just a  "
+    } ]
+  }, {
+    "tStartMs": 1644560,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "set of bytes sometimes the bytes have structure to \nthem they're rgba with dimensions and stride and  "
+    } ]
+  }, {
+    "tStartMs": 1650960,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "you have a texture but sometimes they're just \nbytes because you're just computing stuff um  "
+    } ]
+  }, {
+    "tStartMs": 1655520,
+    "dDurationMs": 7440,
+    "segs": [ {
+      "utf8": "so data is just bytes and therefore you could do \nwhatever you want with it so to test the CPU side  "
+    } ]
+  }, {
+    "tStartMs": 1662960,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "we have to apply that technique of isolating the \nside effects in this case the side effects are all  "
+    } ]
+  }, {
+    "tStartMs": 1668800,
+    "dDurationMs": 6880,
+    "segs": [ {
+      "utf8": "the API calls to the GPU itself in order to submit \nprepare and submit this workload and so what I was  "
+    } ]
+  }, {
+    "tStartMs": 1675680,
+    "dDurationMs": 6800,
+    "segs": [ {
+      "utf8": "what I ended up doing was creating an intermediary \nwhere we bring in the scene scene state we produce  "
+    } ]
+  }, {
+    "tStartMs": 1682480,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "the graph and the data and then I assert that the \ngraph has the right shape which I have a bunch of  "
+    } ]
+  }, {
+    "tStartMs": 1687840,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "experience with Terraform and the data is I do \nsnapshot testing bringing that back because it's  "
+    } ]
+  }, {
+    "tStartMs": 1692720,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "just bytes and so we're able to do some structured \nsort of snapshot verification on that and then  "
+    } ]
+  }, {
+    "tStartMs": 1697360,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "after that there's a small amount of simple \nuntested code which just translates the graph and  "
+    } ]
+  }, {
+    "tStartMs": 1702160,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "the data attachments into GPU API calls um that \nstuff never really changes i'm happy to keep it  "
+    } ]
+  }, {
+    "tStartMs": 1707760,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "untested until there's end toend tests and in this \nway we're able to test that given a certain scene  "
+    } ]
+  }, {
+    "tStartMs": 1713040,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "state we're producing the right workloads for the \nGPU but we're not sure the GPU is going to do the  "
+    } ]
+  }, {
+    "tStartMs": 1717520,
+    "dDurationMs": 4960,
+    "segs": [ {
+      "utf8": "right thing with that but that's this is still one \nbig part of the equation i mean this is 13 out of  "
+    } ]
+  }, {
+    "tStartMs": 1722480,
+    "dDurationMs": 7360,
+    "segs": [ {
+      "utf8": "the 15,000 lines of code that GOI does in order to \nrender a scene so um this is a big one then on the  "
+    } ]
+  }, {
+    "tStartMs": 1729840,
+    "dDurationMs": 6880,
+    "segs": [ {
+      "utf8": "GPU side it's visually much simpler gpus have no \naccess to disk they have no access to networking  "
+    } ]
+  }, {
+    "tStartMs": 1736720,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "they have no access to any other peripherals they \nonly have access to their own memory and so a GPU  "
+    } ]
+  }, {
+    "tStartMs": 1742240,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "by definition is pretty much just a pure function \nevaluator it has some sort of computation it has  "
+    } ]
+  }, {
+    "tStartMs": 1747600,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "data and it outputs data and that's something \nthat's really juicy to test really easy to test  "
+    } ]
+  }, {
+    "tStartMs": 1752720,
+    "dDurationMs": 3760,
+    "segs": [ {
+      "utf8": "but the funny thing about it is like I said \nthe hard part is actually like submitting the  "
+    } ]
+  }, {
+    "tStartMs": 1756480,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "workload um so the general idea with with the \nGPU side is I want to artificially construct  "
+    } ]
+  }, {
+    "tStartMs": 1762640,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "some set of input buffers that my pipeline is \ngoing to expect I'm going to ensure the output  "
+    } ]
+  }, {
+    "tStartMs": 1767680,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "buffers are CPU readable so instead of writing \nto a frame buffer that might never come back to  "
+    } ]
+  }, {
+    "tStartMs": 1773040,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "the CPU you know it's going to render this screen \ndon't render the screen render to this other CPU  "
+    } ]
+  }, {
+    "tStartMs": 1777440,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "readable memory I have then I submit actual \nGPU work we run unit tests on the CPU on the  "
+    } ]
+  }, {
+    "tStartMs": 1782640,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "CPU we're going to run unit tests for the GPU \non the GPU submit the actual GPU work and then  "
+    } ]
+  }, {
+    "tStartMs": 1787120,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "compare the output buffers just handwaving you \nknow snapshot testing actually parsing the data  "
+    } ]
+  }, {
+    "tStartMs": 1791680,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "whatever you want to do but compare the output \nin some way uh that's the general idea it's hard  "
+    } ]
+  }, {
+    "tStartMs": 1797360,
+    "dDurationMs": 6560,
+    "segs": [ {
+      "utf8": "right so in practice what I found and what I've \nreally only gotten to work well enough that I've  "
+    } ]
+  }, {
+    "tStartMs": 1803920,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "shipped it is full render passes with snapshot \ntesting what I do is I artificially create the  "
+    } ]
+  }, {
+    "tStartMs": 1810080,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "scene state usually a very small terminal like \na 2x2 terminal um I send it to the actual GPU i  "
+    } ]
+  }, {
+    "tStartMs": 1815840,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "get an image out and then I compare images and \nI expect pixel you know bite equivalent images  "
+    } ]
+  }, {
+    "tStartMs": 1821760,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "uh it sounds kind of like endto-end testing it \nis in a certain way i would say it's not quite a  "
+    } ]
+  }, {
+    "tStartMs": 1826800,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "unit test it's it's more of an integration test \num but it's very I I think it's it's it's still  "
+    } ]
+  }, {
+    "tStartMs": 1833040,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "a very robust powerful test for two reasons \none it's much faster so getting a window made  "
+    } ]
+  }, {
+    "tStartMs": 1839040,
+    "dDurationMs": 6640,
+    "segs": [ {
+      "utf8": "submitting GPU work grabbing a screenshot and \nand and uh and comparing it is is instant on  "
+    } ]
+  }, {
+    "tStartMs": 1845680,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "any modern computer uh it's really really fast and \nit is very robust you're in this case we're really  "
+    } ]
+  }, {
+    "tStartMs": 1852080,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "tightly controlling the input scene state we're \nrunning one render pass we're grabbing exactly  "
+    } ]
+  }, {
+    "tStartMs": 1857600,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "one frame of results out of the other side and \ncomparing against it we don't have to worry  "
+    } ]
+  }, {
+    "tStartMs": 1862160,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "about standard endto-end tests with timing and \nsynthesized inputs and you know window positions  "
+    } ]
+  }, {
+    "tStartMs": 1868400,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "and chroming and like all this other stuff around \nthe edges like we get exactly the image perfectly  "
+    } ]
+  }, {
+    "tStartMs": 1873520,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "cropped for what we're trying to compare and it's \na single frame so um it's very robust it works um  "
+    } ]
+  }, {
+    "tStartMs": 1879760,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "for the future I do want to test shaders and \nmore isolation and I've already done a bunch  "
+    } ]
+  }, {
+    "tStartMs": 1885040,
+    "dDurationMs": 4320,
+    "segs": [ {
+      "utf8": "of this i'm going to kind of go through a few of \nthe things I've done as proof of concepts and they  "
+    } ]
+  }, {
+    "tStartMs": 1889360,
+    "dDurationMs": 3840,
+    "segs": [ {
+      "utf8": "work but they all have these trade-offs I'm not \nquite happy with so I haven't actually shipped  "
+    } ]
+  }, {
+    "tStartMs": 1893200,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "this in any way so that's my disclaimer for this \nthat the proof of concepts all do work though um  "
+    } ]
+  }, {
+    "tStartMs": 1897600,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "so the full render pass obviously tests a full \nlike input to image um but individual shaders  "
+    } ]
+  }, {
+    "tStartMs": 1903360,
+    "dDurationMs": 4000,
+    "segs": [ {
+      "utf8": "themselves have quite a lot of complexity or \ncan have quite a lot of complexity there's  "
+    } ]
+  }, {
+    "tStartMs": 1907360,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "conditionals there's loops there's obvious edge \ncases that I see that I want to test in some way  "
+    } ]
+  }, {
+    "tStartMs": 1912400,
+    "dDurationMs": 7200,
+    "segs": [ {
+      "utf8": "um and it's sometimes hard to elicit those edge \ncases through an initial scene state or at least  "
+    } ]
+  }, {
+    "tStartMs": 1919600,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "to visualize them in a resulting output state so \nI want to get closer to a unit test with shaders  "
+    } ]
+  }, {
+    "tStartMs": 1926080,
+    "dDurationMs": 4080,
+    "segs": [ {
+      "utf8": "and so to do that I've been trying a variety \nof techniques um trying to figure out the best  "
+    } ]
+  }, {
+    "tStartMs": 1930160,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "way forward um again these are all things that I \nhaven't found a lot of people trying that much um  "
+    } ]
+  }, {
+    "tStartMs": 1936080,
+    "dDurationMs": 3520,
+    "segs": [ {
+      "utf8": "I'm not going to talk about each in detail because \nI'm still learning quite a bit about it um but I'm  "
+    } ]
+  }, {
+    "tStartMs": 1939600,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "going to just cover the highle ones people know \nmore details about this I'd love to hear about it  "
+    } ]
+  }, {
+    "tStartMs": 1944000,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "um but for example sort of just a couple concepts \num OpenGL I know a lot of people are hyped about  "
+    } ]
+  }, {
+    "tStartMs": 1949920,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "Vulcan and things like that but OpenGL still works \nopengl has this feature called transform feedback  "
+    } ]
+  }, {
+    "tStartMs": 1956080,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "and what it basically allows you to do is capture \nthe output of some shaders some types of shaders  "
+    } ]
+  }, {
+    "tStartMs": 1961120,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "not all of them into a CPU readable buffer it's \nactually a really nice API cuz you literally just  "
+    } ]
+  }, {
+    "tStartMs": 1966160,
+    "dDurationMs": 6080,
+    "segs": [ {
+      "utf8": "as strings say the variables that you want and it \njust grabs them and throws them in order into an  "
+    } ]
+  }, {
+    "tStartMs": 1972240,
+    "dDurationMs": 7040,
+    "segs": [ {
+      "utf8": "output buffer and that's perfect um I don't know \nwhat this was made for uh I don't know i've never  "
+    } ]
+  }, {
+    "tStartMs": 1979280,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "seen it i did a source graph search and things \nlike that i don't see it used as very few API  "
+    } ]
+  }, {
+    "tStartMs": 1984800,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "calls um it doesn't really exist in Vulcan so they \nyou know clearly there wasn't enough value to move  "
+    } ]
+  }, {
+    "tStartMs": 1990240,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "it move it forward but it is kind of perfect for \ntesting some kind of shaders and that's that's  "
+    } ]
+  }, {
+    "tStartMs": 1994640,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "an issue it only applies to some um on the metal \nside metal doesn't have transform shaders neither  "
+    } ]
+  }, {
+    "tStartMs": 2000160,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "does direct 3D so um what I found I've had to do \nthere is extract shared logic into compute shaders  "
+    } ]
+  }, {
+    "tStartMs": 2006320,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "so non-rendering just compute shaders um make each \nside just call the shared library and then run it  "
+    } ]
+  }, {
+    "tStartMs": 2012720,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "through a compute shader and kind of build my own \ntransferred feedback mechanism um that requires a  "
+    } ]
+  }, {
+    "tStartMs": 2017520,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "lot more code that requires code restructuring of \nGPU code which you know standard for testing but  "
+    } ]
+  }, {
+    "tStartMs": 2022160,
+    "dDurationMs": 4960,
+    "segs": [ {
+      "utf8": "isn't great um and uh it works that that's the \nnice thing about that is that works for every  "
+    } ]
+  }, {
+    "tStartMs": 2027120,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "kind of shader no matter what um but you have to \nbe able to extract it into a compute uh shader  "
+    } ]
+  }, {
+    "tStartMs": 2031600,
+    "dDurationMs": 4160,
+    "segs": [ {
+      "utf8": "which I've never found you can't do so um there's \na lot of promise here i unfortunately just didn't  "
+    } ]
+  }, {
+    "tStartMs": 2035760,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "get to a production state of the future site so \nI don't know um hopefully one day I could blog or  "
+    } ]
+  }, {
+    "tStartMs": 2040560,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "talk about it and have it all figured out uh but \nthe I think the result of this is I feel confident  "
+    } ]
+  }, {
+    "tStartMs": 2046000,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "that we're now able to test our renderers um the \nfull render pass thing I have is very robust and  "
+    } ]
+  }, {
+    "tStartMs": 2051200,
+    "dDurationMs": 4320,
+    "segs": [ {
+      "utf8": "fast and uh you don't actually need a GPU like \nhardware to do it because you could run it against  "
+    } ]
+  }, {
+    "tStartMs": 2055520,
+    "dDurationMs": 3680,
+    "segs": [ {
+      "utf8": "software drivers we don't we assume we could \nassume the drivers work that we're not trying  "
+    } ]
+  }, {
+    "tStartMs": 2059200,
+    "dDurationMs": 4720,
+    "segs": [ {
+      "utf8": "to verify drivers here um so just run it against \nsoftware drivers and again we're just running one  "
+    } ]
+  }, {
+    "tStartMs": 2063920,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "frame so it's super fast um and uh yeah it's it's \ninteresting and I think it highlights snapshot  "
+    } ]
+  }, {
+    "tStartMs": 2070320,
+    "dDurationMs": 7200,
+    "segs": [ {
+      "utf8": "and isolate uh isolating side effects really well \nokay the last sort of topic I want to talk about  "
+    } ]
+  }, {
+    "tStartMs": 2077520,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "is VM testing there are some things that do end up \nrequiring this specifically to test those yellow  "
+    } ]
+  }, {
+    "tStartMs": 2083840,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "boxes that I had earlier the only way to really \ndo it is to really make it happen and the only  "
+    } ]
+  }, {
+    "tStartMs": 2088960,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "way to simulate things like keyboard and mouse and \nother types of events is through things like VMs  "
+    } ]
+  }, {
+    "tStartMs": 2094560,
+    "dDurationMs": 3840,
+    "segs": [ {
+      "utf8": "um not just keyboard or mouse right this is \nalso network failures stuff that Antithesis is  "
+    } ]
+  }, {
+    "tStartMs": 2098400,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "really good at um disk failures things like that \nit's it's sort of best done through a hypervisor  "
+    } ]
+  }, {
+    "tStartMs": 2103200,
+    "dDurationMs": 12400,
+    "segs": [ {
+      "utf8": "layer uh I'm going to apologize here because we're \ngoing to mention Nicks [Applause] and I I know  "
+    } ]
+  }, {
+    "tStartMs": 2115600,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "a lot of people feel that Nick's enthusiasm is \npretty exhausting and don't want to hear about it  "
+    } ]
+  }, {
+    "tStartMs": 2122560,
+    "dDurationMs": 11040,
+    "segs": [ {
+      "utf8": "uh so I am sorry uh in my defense I feel pretty \nconfident that I have a good grasp about dev  "
+    } ]
+  }, {
+    "tStartMs": 2133600,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "test environments virtualization containerization \nlike it was my whole career for like 15 years and  "
+    } ]
+  }, {
+    "tStartMs": 2139760,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "I don't know any other technology that could \nachieve what I'm about to show you very well  "
+    } ]
+  }, {
+    "tStartMs": 2145040,
+    "dDurationMs": 6720,
+    "segs": [ {
+      "utf8": "so I'm going to use Nyx and I'm gonna and and \nI'm sorry but but not sorry at the same time  "
+    } ]
+  }, {
+    "tStartMs": 2151760,
+    "dDurationMs": 7040,
+    "segs": [ {
+      "utf8": "um okay so let's first talk about VM testing \nwithout the next part okay um so if you're like  "
+    } ]
+  }, {
+    "tStartMs": 2158800,
+    "dDurationMs": 6800,
+    "segs": [ {
+      "utf8": "having an emotional reaction we'll start here \nto Okay uh there are some things like I said  "
+    } ]
+  }, {
+    "tStartMs": 2165600,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "that just require an end toend test and VMs are \nthe best uh for that you can maybe get away with  "
+    } ]
+  }, {
+    "tStartMs": 2172080,
+    "dDurationMs": 3680,
+    "segs": [ {
+      "utf8": "containers but I'm just use them interchangeably \nif you want but in this case I'm going to keep  "
+    } ]
+  }, {
+    "tStartMs": 2175760,
+    "dDurationMs": 6160,
+    "segs": [ {
+      "utf8": "keep using the word VM uh VM testing lets you \nmodel really complex pretty much arbitrarily  "
+    } ]
+  }, {
+    "tStartMs": 2181920,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "complex states of the world um you know \nspecific kernel software versions specifically  "
+    } ]
+  }, {
+    "tStartMs": 2186560,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "the interplay between those um for me on the \ndesktop side it lets me simulate different local  "
+    } ]
+  }, {
+    "tStartMs": 2193040,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "um different keyboard layouts excuse me things \nlike that and uh you you sometimes just need them  "
+    } ]
+  }, {
+    "tStartMs": 2198320,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "so the idea is that you spin up you know a full \nVM you actually run software synthesize events and  "
+    } ]
+  }, {
+    "tStartMs": 2204240,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "then somehow assert that what you wanted to happen \nhappened that's usually through screenshots or SSH  "
+    } ]
+  }, {
+    "tStartMs": 2210240,
+    "dDurationMs": 4560,
+    "segs": [ {
+      "utf8": "commands you know SSH commands would be like this \nprocess is running this file exists this file has  "
+    } ]
+  }, {
+    "tStartMs": 2214800,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "this contents whatever but those are usually the \ntwo mechanisms you do it okay now we bring in the  "
+    } ]
+  }, {
+    "tStartMs": 2220640,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "Nyx why do we have to bring in the Nyx i'm glad we \ncould read this actually um so we I'm bringing in  "
+    } ]
+  }, {
+    "tStartMs": 2226640,
+    "dDurationMs": 6800,
+    "segs": [ {
+      "utf8": "Nyx because Nyx provides a full firstparty testing \nframework that has access to Nyx and these three  "
+    } ]
+  }, {
+    "tStartMs": 2233440,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "properties are really important because um \nfirst party it's Nyx actually uses this to  "
+    } ]
+  }, {
+    "tStartMs": 2238080,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "test Nyx itself and so it's not going away it's \nrunning every day it's running right now there's  "
+    } ]
+  }, {
+    "tStartMs": 2242960,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "thousands of jobs queued up right now um by the \nNyx project in order to run these types of tests  "
+    } ]
+  }, {
+    "tStartMs": 2248320,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "second it's a it's an actual test framework it \ndoesn't just define how to spin up a VM it has  "
+    } ]
+  }, {
+    "tStartMs": 2253200,
+    "dDurationMs": 6000,
+    "segs": [ {
+      "utf8": "a full API for writing tests and asserting they \npass um and that's important because it's not just  "
+    } ]
+  }, {
+    "tStartMs": 2259200,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "like run a Docker image or something like Docker \nprovides the runtime for a container but it's not  "
+    } ]
+  }, {
+    "tStartMs": 2264400,
+    "dDurationMs": 3680,
+    "segs": [ {
+      "utf8": "going to give you any of the tools to actually \ntest in that case this is giving you both sides  "
+    } ]
+  }, {
+    "tStartMs": 2268080,
+    "dDurationMs": 7600,
+    "segs": [ {
+      "utf8": "of the equation and then third oop sorry go back \none since it is powered by Nyx this is a benefit  "
+    } ]
+  }, {
+    "tStartMs": 2275680,
+    "dDurationMs": 4320,
+    "segs": [ {
+      "utf8": "because you get full access well the language is \nprobably a detriment i'm going to be honest um  "
+    } ]
+  }, {
+    "tStartMs": 2280000,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "but the the access to Nyx packages is is a benefit \nbecause you get access to basically every version  "
+    } ]
+  }, {
+    "tStartMs": 2286960,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "of every piece of semi-popular software that has \nexisted for the past decades um and this is really  "
+    } ]
+  }, {
+    "tStartMs": 2293920,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "important because you could pin specific versions \nof everything down to kernel libby everything um  "
+    } ]
+  }, {
+    "tStartMs": 2300240,
+    "dDurationMs": 6960,
+    "segs": [ {
+      "utf8": "so this is the only way I found when the most \nannoying desktop users of all time Debian users  "
+    } ]
+  }, {
+    "tStartMs": 2307200,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "um bring an ancient version of long-term support \nsoftware and say \"This thing doesn't work.\" This  "
+    } ]
+  }, {
+    "tStartMs": 2313680,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "is the only way I've been able to actually verify \nit works um so let's take a look at what this  "
+    } ]
+  }, {
+    "tStartMs": 2319280,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "looks like um the first step for any VM test is \nactually define the machine um I put optional  "
+    } ]
+  }, {
+    "tStartMs": 2324800,
+    "dDurationMs": 4240,
+    "segs": [ {
+      "utf8": "pluralization because Nyx lets you define multiple \nmachines and do networking between them we're not  "
+    } ]
+  }, {
+    "tStartMs": 2329040,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "going to talk about that that's like a whole talk \nit's probably like a whole degree um for machine  "
+    } ]
+  }, {
+    "tStartMs": 2334560,
+    "dDurationMs": 6560,
+    "segs": [ {
+      "utf8": "configuration it's just and these air quotes \nare doing a lot of work um it is just a Nyx OS  "
+    } ]
+  }, {
+    "tStartMs": 2341120,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "configuration um you could put anything in there \nthat you would configure a full Nyx installation  "
+    } ]
+  }, {
+    "tStartMs": 2346800,
+    "dDurationMs": 7760,
+    "segs": [ {
+      "utf8": "with so that means like I said that means anything \nkernels drivers uh users packages everything uh  "
+    } ]
+  }, {
+    "tStartMs": 2354560,
+    "dDurationMs": 4880,
+    "segs": [ {
+      "utf8": "step two is actually defining the tests uh the the \ntests are written in Python they're not written in  "
+    } ]
+  }, {
+    "tStartMs": 2359440,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "Nyx so you actually put a string or embed a file \nwith your tests here and Nyx gives you this full  "
+    } ]
+  }, {
+    "tStartMs": 2365360,
+    "dDurationMs": 4960,
+    "segs": [ {
+      "utf8": "Python API that lets you gives you some nice \nhighle stuff like waiting for systemd units  "
+    } ]
+  }, {
+    "tStartMs": 2370320,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "since Nyx OS uses systemd um actually you could \neven do OCR you could wait for certain text to  "
+    } ]
+  }, {
+    "tStartMs": 2375760,
+    "dDurationMs": 5120,
+    "segs": [ {
+      "utf8": "appear on the screen and it just handles that for \nyou um and it's just Python and one of the things  "
+    } ]
+  }, {
+    "tStartMs": 2380880,
+    "dDurationMs": 4000,
+    "segs": [ {
+      "utf8": "you get out of this is you actually can access \na ripple so you could have the VM and just use  "
+    } ]
+  }, {
+    "tStartMs": 2384880,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "the ripple to be playing around with your tests \nso that's good we in this case we're defining a  "
+    } ]
+  }, {
+    "tStartMs": 2390400,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "test that the Alice user I forgot to mention this \nthe previous one we installed Firefox for Alice  "
+    } ]
+  }, {
+    "tStartMs": 2394880,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "um the Alice user has Firefox and Root does not \nhave Firefox obviously a toy example but you could  "
+    } ]
+  }, {
+    "tStartMs": 2399920,
+    "dDurationMs": 7120,
+    "segs": [ {
+      "utf8": "do anything here and then step three is you have \nto run them um again handwaving going on here as  "
+    } ]
+  }, {
+    "tStartMs": 2407040,
+    "dDurationMs": 4400,
+    "segs": [ {
+      "utf8": "you have to do whenever you talk about Nix um but \nthere uh basically the important thing is you have  "
+    } ]
+  }, {
+    "tStartMs": 2411440,
+    "dDurationMs": 7520,
+    "segs": [ {
+      "utf8": "a mechanism built in to the framework runtime \nto run the tests to get a ripple to debug the  "
+    } ]
+  }, {
+    "tStartMs": 2418960,
+    "dDurationMs": 5840,
+    "segs": [ {
+      "utf8": "tests to develop the tests uh to run a single \ntest everything is sort of like there for you  "
+    } ]
+  }, {
+    "tStartMs": 2424800,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "uh within a single command of some sort and \nso this is just a full endto-end thing in  "
+    } ]
+  }, {
+    "tStartMs": 2431280,
+    "dDurationMs": 7360,
+    "segs": [ {
+      "utf8": "order to handle VM tests and like I said I just \nhaven't found any other thing that's focused  "
+    } ]
+  }, {
+    "tStartMs": 2438640,
+    "dDurationMs": 5360,
+    "segs": [ {
+      "utf8": "on providing this level of flexibility with \na focus on testing right we there's tons of  "
+    } ]
+  }, {
+    "tStartMs": 2444000,
+    "dDurationMs": 5440,
+    "segs": [ {
+      "utf8": "frameworks i I built some of them to spin \nup machines spin up VMs um but not to just  "
+    } ]
+  }, {
+    "tStartMs": 2449440,
+    "dDurationMs": 7040,
+    "segs": [ {
+      "utf8": "complete the endto-end part of it uh in practice \nwhat am I actually using NixosVMs for and again  "
+    } ]
+  }, {
+    "tStartMs": 2456480,
+    "dDurationMs": 4480,
+    "segs": [ {
+      "utf8": "stuff you really can't test without a full sandbox \nenvironment um the thing that really triggered me  "
+    } ]
+  }, {
+    "tStartMs": 2460960,
+    "dDurationMs": 7680,
+    "segs": [ {
+      "utf8": "the thing that really made me do this was uh input \nmethods uh I'm a fairly calm person but input  "
+    } ]
+  }, {
+    "tStartMs": 2468640,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "input methods on Linux made me pound the table a \nfew times um for those that don't know an input  "
+    } ]
+  }, {
+    "tStartMs": 2475040,
+    "dDurationMs": 5680,
+    "segs": [ {
+      "utf8": "method is basically any sort of uh how you input \nsort of certain Asian languages emoji keyboards  "
+    } ]
+  }, {
+    "tStartMs": 2480720,
+    "dDurationMs": 3920,
+    "segs": [ {
+      "utf8": "are an input method it's it's the ability to \ninput any character that's not represented  "
+    } ]
+  }, {
+    "tStartMs": 2484640,
+    "dDurationMs": 6240,
+    "segs": [ {
+      "utf8": "on your physical keyboard is an input method um \nhandwriting as well as an input method um on Linux  "
+    } ]
+  }, {
+    "tStartMs": 2490880,
+    "dDurationMs": 6320,
+    "segs": [ {
+      "utf8": "the input method the input method framework \nthe windowing system/compositor they're all  "
+    } ]
+  }, {
+    "tStartMs": 2497200,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "developed by different people and this is where I \nthink the the the struggles of Linux really shine  "
+    } ]
+  }, {
+    "tStartMs": 2501840,
+    "dDurationMs": 5920,
+    "segs": [ {
+      "utf8": "because because of this very specific versions of \ndifferent things just behave wildly differently  "
+    } ]
+  }, {
+    "tStartMs": 2507760,
+    "dDurationMs": 6400,
+    "segs": [ {
+      "utf8": "um and it it drove me crazy so I needed to use \nVM testing to test input methods that's that's  "
+    } ]
+  }, {
+    "tStartMs": 2514160,
+    "dDurationMs": 4240,
+    "segs": [ {
+      "utf8": "uh I love Linux i use Nixos but that's in contrast \nto something like Apple where you could really  "
+    } ]
+  }, {
+    "tStartMs": 2518400,
+    "dDurationMs": 5280,
+    "segs": [ {
+      "utf8": "clearly tell there's some vertical mandate that \nall these things must work together in lock step  "
+    } ]
+  }, {
+    "tStartMs": 2523680,
+    "dDurationMs": 5600,
+    "segs": [ {
+      "utf8": "so much easier as an app developer but you know \nit's what I have to work with um and then there's  "
+    } ]
+  }, {
+    "tStartMs": 2529280,
+    "dDurationMs": 4160,
+    "segs": [ {
+      "utf8": "other stuff sort of desktop integrations making \nsure that open and ghosty appears on rightclick  "
+    } ]
+  }, {
+    "tStartMs": 2533440,
+    "dDurationMs": 3840,
+    "segs": [ {
+      "utf8": "how can you possibly test that without actually \nlike taking a screenshot and right clicking and  "
+    } ]
+  }, {
+    "tStartMs": 2537280,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "taking a screenshot um these are things that \nalso just break constantly in Linux with various  "
+    } ]
+  }, {
+    "tStartMs": 2543040,
+    "dDurationMs": 5040,
+    "segs": [ {
+      "utf8": "version upgrades so perfect for VMs um there's a \nlot of complaining about Linux up here but it's  "
+    } ]
+  }, {
+    "tStartMs": 2548080,
+    "dDurationMs": 4800,
+    "segs": [ {
+      "utf8": "just like this is the work you have to do to make \nin my opinion a stable desktop uh app experience  "
+    } ]
+  }, {
+    "tStartMs": 2552880,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "for for desktop Linux uh I'm just going to put \nthis here for later you know take a picture or  "
+    } ]
+  }, {
+    "tStartMs": 2558080,
+    "dDurationMs": 4000,
+    "segs": [ {
+      "utf8": "just download the slides later here are resources \nwhere you could actually learn a lot more about  "
+    } ]
+  }, {
+    "tStartMs": 2562080,
+    "dDurationMs": 5200,
+    "segs": [ {
+      "utf8": "VM testing it's extremely powerful uh but like \neverything in Nyx the learning curve is like a  "
+    } ]
+  }, {
+    "tStartMs": 2567280,
+    "dDurationMs": 5760,
+    "segs": [ {
+      "utf8": "sheer vertical cliff um so you know if you want \nto traverse the wall from Game of Thrones then  "
+    } ]
+  }, {
+    "tStartMs": 2573040,
+    "dDurationMs": 5520,
+    "segs": [ {
+      "utf8": "this is uh the resources that you're going to \nneed to use i think the benefit is the payoff  "
+    } ]
+  }, {
+    "tStartMs": 2578560,
+    "dDurationMs": 7280,
+    "segs": [ {
+      "utf8": "from doing this for the right type of uh testing \nthat you need there's nothing that compares uh  "
+    } ]
+  }, {
+    "tStartMs": 2585840,
+    "dDurationMs": 6480,
+    "segs": [ {
+      "utf8": "and so that's it thank you i know we only covered \nfive topics here um but it I think it was a lot  "
+    } ]
+  }, {
+    "tStartMs": 2592320,
+    "dDurationMs": 4640,
+    "segs": [ {
+      "utf8": "uh I most importantly again if you got nothing \nelse out of it isolating side effects is a  "
+    } ]
+  }, {
+    "tStartMs": 2596960,
+    "dDurationMs": 4160,
+    "segs": [ {
+      "utf8": "super powerful technique and I wanted to \nshow multiple examples of that and that's  "
+    } ]
+  }, {
+    "tStartMs": 2601120,
+    "dDurationMs": 8960,
+    "segs": [ {
+      "utf8": "that's what I tried to do and if you want more \nsee the go for con talk from 2017 so thank you"
+    } ]
+  }, {
+    "tStartMs": 2610080,
+    "dDurationMs": 405,
+    "segs": [ {
+      "utf8": "[Music]"
+    } ]
+  } ]
+}

@@ -141,6 +141,44 @@ func wordsText(words []Word) string {
 	return strings.Join(parts, " ")
 }
 
+// The real manual-caption files for MqC3tudPH6w, fetched on 2026-12-15: the
+// same video as testdata/more_advanced_testing.json.
+func TestParseTranscript_ManualJSON3AndSrv3Files(t *testing.T) {
+	var parsed [2][]TranscriptLine
+	for i, name := range []string{"MqC3tudPH6w.manual.json3", "MqC3tudPH6w.manual.srv3"} {
+		data, err := os.ReadFile("testdata/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := ParseTranscript(data)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		parsed[i] = got.Lines
+	}
+	j3, s3 := parsed[0], parsed[1]
+	if !reflect.DeepEqual(j3, s3) {
+		t.Fatal("json3 and srv3 parse differently")
+	}
+	if len(j3) != 464 {
+		t.Errorf("got %d lines, want 464", len(j3))
+	}
+	for i, line := range j3 {
+		if len(line.Words) > 0 {
+			t.Fatalf("line %d has word times; a manual track has none", i)
+		}
+	}
+	want := TranscriptLine{
+		// YouTube's text has a non-breaking space before each line break.
+		Text:     "hello everyone thanks for coming in i'll I'll\u00a0\ntry to make it positive I guess i think it's",
+		Start:    6.32,
+		Duration: 4.64,
+	}
+	if !reflect.DeepEqual(j3[1], want) {
+		t.Errorf("line 1:\ngot  %+v\nwant %+v", j3[1], want)
+	}
+}
+
 // Manual tracks put a cue's whole text in one seg or <p>, with no word times.
 func TestParseTranscript_ManualJSON3AndSrv3(t *testing.T) {
 	want := []TranscriptLine{

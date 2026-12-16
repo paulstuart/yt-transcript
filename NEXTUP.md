@@ -30,14 +30,15 @@ Done:
   *without* visitorData got "not a bot", so it needs the page; ANDROID_VR got
   "not a bot" with and without it, on both mobile networks.
 
-Not yet checked:
+Also checked on 2026-12-15 from T-Mobile:
 
-- **A live fetch with the json3 download** hasn't run against YouTube yet. Run
-  step 4 of Test_YT_Access.md on the T-Mobile line.
-- **Manual tracks in `json3`/`srv3`**: the parsers handle one-piece cues with
-  no word times, but only synthetic examples were tested. `MqC3tudPH6w` is a
-  manual-caption video to capture: `scripts/check_access.sh MqC3tudPH6w`
-  (see "Quick run on the Mac" in Test_YT_Access.md).
+- **Live fetches with json3** work, with word times on auto-generated tracks.
+- **Manual tracks**: `MqC3tudPH6w` in json3 and srv3 parses to the same 464
+  lines as the live fetch and `testdata/more_advanced_testing.json`, with no
+  word times. Saved as `testdata/MqC3tudPH6w.manual.{json3,srv3}`.
+
+Still open:
+
 - **Home IP:** blocked for captions since 2026-12-13. Check CC in Chrome at
   most once a day.
 
