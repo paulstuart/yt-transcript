@@ -2,6 +2,7 @@ package channels
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"path/filepath"
 	"slices"
@@ -212,5 +213,74 @@ func TestPaginate(t *testing.T) {
 		func(string) ([]Video, string, error) { return nil, "", errors.New("HTTP 500") })
 	if err == nil || !slices.Equal(ids(videos), []string{"v1", "v2"}) {
 		t.Errorf("failed page: got %v, %v", ids(videos), err)
+	}
+}
+
+func TestParseRichItems_LockupViewModel(t *testing.T) {
+	// Shaped like the paths yt-dlp reads (_extract_lockup_view_model), with
+	// one old-style videoRenderer, a playlist lockup, and the continuation.
+	const page = `[
+	  {"richItemRenderer": {"content": {"lockupViewModel": {
+	    "contentId": "abcdefghijk",
+	    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+	    "contentImage": {"thumbnailViewModel": {"overlays": [
+	      {"thumbnailBottomOverlayViewModel": {"badges": [{"thumbnailBadgeViewModel": {"text": "12:34"}}]}}
+	    ]}},
+	    "metadata": {"lockupMetadataViewModel": {
+	      "title": {"content": "A new-style video"},
+	      "metadata": {"contentMetadataViewModel": {"metadataRows": [
+	        {"metadataParts": [{"text": {"content": "Some Channel"}}]},
+	        {"metadataParts": [
+	          {"text": {"content": "1.2K views"}},
+	          {"text": {"content": "2 years ago"}, "accessibilityLabel": "2 years ago"}
+	        ]}
+	      ]}}
+	    }}
+	  }}}},
+	  {"richItemRenderer": {"content": {"videoRenderer": {
+	    "videoId": "old_style_1",
+	    "title": {"runs": [{"text": "An old-style video"}]},
+	    "publishedTimeText": {"simpleText": "3 days ago"}
+	  }}}},
+	  {"richItemRenderer": {"content": {"lockupViewModel": {
+	    "contentId": "PLxyz", "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST"
+	  }}}},
+	  {"continuationItemRenderer": {"continuationEndpoint": {"continuationCommand": {"token": "next-page"}}}}
+	]`
+	var items []richItem
+	if err := json.Unmarshal([]byte(page), &items); err != nil {
+		t.Fatal(err)
+	}
+	videos, token := parseRichItems(items)
+	if token != "next-page" {
+		t.Errorf("token = %q", token)
+	}
+	want := []Video{
+		{ID: "abcdefghijk", Title: "A new-style video", PublishedText: "2 years ago", Duration: "12:34", ViewCount: "1.2K views"},
+		{ID: "old_style_1", Title: "An old-style video", PublishedText: "3 days ago"},
+	}
+	if !slices.Equal(videos, want) {
+		t.Errorf("got  %+v\nwant %+v", videos, want)
+	}
+}
+
+// A page that leads on but has no readable videos stops the listing, so a
+// format change can't send it through every page.
+func TestPaginate_StopsOnPageWithoutVideos(t *testing.T) {
+	noPause := func(context.Context) error { return nil }
+	fetched := 0
+	next := func(string) ([]Video, string, error) {
+		fetched++
+		return nil, "more", nil
+	}
+
+	_, err := paginate(context.Background(), nil, "p1", nil, noPause, next)
+	if !errors.Is(err, errNoVideos) || fetched != 0 {
+		t.Errorf("empty first page: got %v after %d pages", err, fetched)
+	}
+
+	_, err = paginate(context.Background(), []Video{{ID: "v1"}}, "p1", nil, noPause, next)
+	if !errors.Is(err, errNoVideos) || fetched != 1 {
+		t.Errorf("empty later page: got %v after %d pages", err, fetched)
 	}
 }

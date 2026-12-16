@@ -28,7 +28,7 @@ var (
 	channelIDRe = regexp.MustCompile(`"channelId"\s*:\s*"(UC[^"]+)"`)
 
 	defaultHTTPClient = &http.Client{
-		Timeout: 30 * time.Second,
+		Timeout: 90 * time.Second, // channel pages are large, and slow lines need it
 		Transport: &http.Transport{
 			MaxIdleConns:        10,
 			MaxIdleConnsPerHost: 5,
@@ -113,6 +113,11 @@ func (f *Fetcher) FetchNewVideos(ctx context.Context, channelRef string, known f
 	return ch, videos, err
 }
 
+// errNoVideos stops a listing at a page that leads to more pages but holds no
+// videos this package can read: YouTube has likely changed its format, and
+// carrying on would read every page for nothing.
+var errNoVideos = errors.New("page of the video list has no recognizable videos; YouTube's format may have changed")
+
 // paginate follows continuation tokens from the first page's videos and
 // token, pausing before each page, until there are no more pages or a page
 // holds a known video.
@@ -132,6 +137,9 @@ func paginate(ctx context.Context, videos []Video, token string, known func(stri
 	if hasKnown(videos) {
 		return videos, nil
 	}
+	if len(videos) == 0 && token != "" {
+		return videos, errNoVideos
+	}
 	for token != "" {
 		if err := pause(ctx); err != nil {
 			return videos, err
@@ -143,6 +151,9 @@ func paginate(ctx context.Context, videos []Video, token string, known func(stri
 		videos = append(videos, more...)
 		if hasKnown(more) {
 			break
+		}
+		if len(more) == 0 && nextToken != "" {
+			return videos, errNoVideos
 		}
 		token = nextToken
 	}
@@ -390,8 +401,85 @@ type richItem struct {
 
 type richItemRenderer struct {
 	Content struct {
-		VideoRenderer *videoRenderer `json:"videoRenderer"`
+		VideoRenderer   *videoRenderer   `json:"videoRenderer"`
+		LockupViewModel *lockupViewModel `json:"lockupViewModel"`
 	} `json:"content"`
+}
+
+// lockupViewModel is the newer form of a video in a channel's grid, in place
+// of videoRenderer. Field paths follow yt-dlp's _extract_lockup_view_model.
+type lockupViewModel struct {
+	ContentID    string `json:"contentId"`
+	ContentType  string `json:"contentType"`
+	ContentImage struct {
+		ThumbnailViewModel struct {
+			Overlays []struct {
+				ThumbnailBottomOverlayViewModel struct {
+					Badges []thumbnailBadge `json:"badges"`
+				} `json:"thumbnailBottomOverlayViewModel"`
+				ThumbnailOverlayBadgeViewModel struct {
+					ThumbnailBadges []thumbnailBadge `json:"thumbnailBadges"`
+				} `json:"thumbnailOverlayBadgeViewModel"`
+			} `json:"overlays"`
+		} `json:"thumbnailViewModel"`
+	} `json:"contentImage"`
+	Metadata struct {
+		LockupMetadataViewModel struct {
+			Title struct {
+				Content string `json:"content"`
+			} `json:"title"`
+			Metadata struct {
+				ContentMetadataViewModel struct {
+					MetadataRows []struct {
+						MetadataParts []struct {
+							Text struct {
+								Content string `json:"content"`
+							} `json:"text"`
+							AccessibilityLabel string `json:"accessibilityLabel"`
+						} `json:"metadataParts"`
+					} `json:"metadataRows"`
+				} `json:"contentMetadataViewModel"`
+			} `json:"metadata"`
+		} `json:"lockupMetadataViewModel"`
+	} `json:"metadata"`
+}
+
+type thumbnailBadge struct {
+	ThumbnailBadgeViewModel struct {
+		Text string `json:"text"`
+	} `json:"thumbnailBadgeViewModel"`
+}
+
+// video converts a lockup to a Video. Anything but a video gives a zero ID.
+func (l *lockupViewModel) video() Video {
+	if l.ContentType != "LOCKUP_CONTENT_TYPE_VIDEO" {
+		return Video{}
+	}
+	md := l.Metadata.LockupMetadataViewModel
+	v := Video{ID: l.ContentID, Title: md.Title.Content}
+
+	// The views-and-age row is the one whose last part has an
+	// accessibility label: ["1.2K views", "2 years ago"].
+	for _, row := range md.Metadata.ContentMetadataViewModel.MetadataRows {
+		parts := row.MetadataParts
+		if len(parts) == 0 || parts[len(parts)-1].AccessibilityLabel == "" {
+			continue
+		}
+		v.PublishedText = parts[len(parts)-1].Text.Content
+		if len(parts) == 2 {
+			v.ViewCount = parts[0].Text.Content
+		}
+		break
+	}
+
+	for _, o := range l.ContentImage.ThumbnailViewModel.Overlays {
+		for _, b := range append(o.ThumbnailBottomOverlayViewModel.Badges, o.ThumbnailOverlayBadgeViewModel.ThumbnailBadges...) {
+			if t := b.ThumbnailBadgeViewModel.Text; t != "" && v.Duration == "" {
+				v.Duration = t
+			}
+		}
+	}
+	return v
 }
 
 type continuationItemRenderer struct {
@@ -586,12 +674,15 @@ func parseRichItems(items []richItem) ([]Video, string) {
 			token = item.ContinuationItemRenderer.ContinuationEndpoint.ContinuationCommand.Token
 		}
 		if item.RichItemRenderer != nil {
-			vr := item.RichItemRenderer.Content.VideoRenderer
-			if vr != nil {
-				v := richVideoRendererToVideo(vr)
-				if v.ID != "" {
-					videos = append(videos, v)
-				}
+			var v Video
+			switch c := item.RichItemRenderer.Content; {
+			case c.VideoRenderer != nil:
+				v = richVideoRendererToVideo(c.VideoRenderer)
+			case c.LockupViewModel != nil:
+				v = c.LockupViewModel.video()
+			}
+			if v.ID != "" {
+				videos = append(videos, v)
 			}
 		}
 	}
