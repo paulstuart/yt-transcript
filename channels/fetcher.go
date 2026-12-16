@@ -104,10 +104,15 @@ func (f *Fetcher) FetchNewVideos(ctx context.Context, channelRef string, known f
 			return f.fetchContinuation(ctx, apiKey, token)
 		})
 
-	// Backfill channel ID on all videos
+	// Backfill channel ID on all videos, and estimate publish dates from
+	// the relative times YouTube gives ("2 years ago").
+	now := time.Now()
 	for i := range videos {
 		videos[i].ChannelID = ch.ID
 		videos[i].URL = "https://www.youtube.com/watch?v=" + videos[i].ID
+		if videos[i].PublishedAt.IsZero() {
+			videos[i].PublishedAt, _ = EstimatePublished(videos[i].PublishedText, now)
+		}
 	}
 
 	return ch, videos, err

@@ -13,7 +13,7 @@ type Video struct {
 	ChannelID     string
 	Title         string
 	URL           string
-	PublishedAt   time.Time // zero if not available from channel listing
+	PublishedAt   time.Time // estimated from PublishedText when first seen; zero if unknown
 	PublishedText string    // raw relative text from YT, e.g. "2 years ago"
 	Duration      string    // e.g. "10:23"
 	ViewCount     string    // raw text, e.g. "1,234,567 views"

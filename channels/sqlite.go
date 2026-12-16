@@ -81,7 +81,18 @@ type SQLiteRepo struct {
 
 // NewSQLiteRepo opens (or creates) a SQLite database at dsn and applies the
 // schema. Use ":memory:" for an ephemeral in-process database.
+//
+// Every connection waits up to 10s for a lock and the database uses WAL
+// mode, so one process can read (the viewer) while another writes (chug)
+// without either failing with "database is locked".
 func NewSQLiteRepo(dsn string) (*SQLiteRepo, error) {
+	if dsn != ":memory:" && !strings.Contains(dsn, "_pragma=") {
+		sep := "?"
+		if strings.Contains(dsn, "?") {
+			sep = "&"
+		}
+		dsn += sep + "_pragma=busy_timeout(10000)&_pragma=journal_mode(WAL)"
+	}
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
@@ -90,7 +101,12 @@ func NewSQLiteRepo(dsn string) (*SQLiteRepo, error) {
 		db.Close()
 		return nil, fmt.Errorf("apply schema: %w", err)
 	}
-	return &SQLiteRepo{db: db}, nil
+	r := &SQLiteRepo{db: db}
+	if err := r.backfillPublished(context.Background()); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("estimate publish dates: %w", err)
+	}
+	return r, nil
 }
 
 // Close closes the underlying database connection.
@@ -154,7 +170,8 @@ func (r *SQLiteRepo) UpsertVideos(ctx context.Context, videos []Video) error {
 		ON CONFLICT(id) DO UPDATE SET
 			title          = excluded.title,
 			url            = excluded.url,
-			published_at   = excluded.published_at,
+			-- keep the first estimate: "14h ago" is finer than a later "2 years ago"
+			published_at   = COALESCE(videos.published_at, excluded.published_at),
 			published_text = excluded.published_text,
 			duration       = excluded.duration,
 			view_count     = excluded.view_count
@@ -177,15 +194,16 @@ func (r *SQLiteRepo) UpsertVideos(ctx context.Context, videos []Video) error {
 	return tx.Commit()
 }
 
-// ListVideos returns all videos for a channel, ordered by published_at desc
-// (nulls last), then by rowid desc as a stable secondary sort.
+// ListVideos returns all videos for a channel, newest first: by published_at
+// (an estimate, nulls last), then by rowid ascending, since a listing comes
+// newest first and is saved in that order.
 func (r *SQLiteRepo) ListVideos(ctx context.Context, channelID string) ([]Video, error) {
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT id, channel_id, title, url,
 		       COALESCE(published_at, ''), published_text, duration, view_count
 		FROM videos
 		WHERE channel_id = ?
-		ORDER BY COALESCE(published_at, '0000-01-01') DESC, rowid DESC
+		ORDER BY COALESCE(published_at, '0000-01-01') DESC, rowid ASC
 	`, channelID)
 	if err != nil {
 		return nil, err
@@ -201,7 +219,7 @@ func (r *SQLiteRepo) ListVideos(ctx context.Context, channelID string) ([]Video,
 			return nil, err
 		}
 		if publishedAt != "" && publishedAt != "0000-01-01" {
-			_ = v.PublishedAt.UnmarshalText([]byte(publishedAt))
+			v.PublishedAt = parseDBTime(publishedAt)
 		}
 		videos = append(videos, v)
 	}
@@ -225,7 +243,7 @@ func (r *SQLiteRepo) GetVideo(ctx context.Context, videoID string) (Video, error
 		return Video{}, err
 	}
 	if publishedAt != "" {
-		_ = v.PublishedAt.UnmarshalText([]byte(publishedAt))
+		v.PublishedAt = parseDBTime(publishedAt)
 	}
 	return v, nil
 }
@@ -243,7 +261,7 @@ func (r *SQLiteRepo) ListVideosMissingTranscripts(ctx context.Context, channelID
 		WHERE v.channel_id = ? AND t.video_id IS NULL
 		  AND (f.video_id IS NULL OR
 		       (f.attempts < ? AND f.last_attempt_at + f.attempts * ? <= ?))
-		ORDER BY COALESCE(v.published_at, '0000-01-01') DESC, v.rowid DESC
+		ORDER BY COALESCE(v.published_at, '0000-01-01') DESC, v.rowid ASC
 	`
 	args := []any{channelID, MaxTranscriptAttempts,
 		int64(FailureRetryAfter / time.Second), time.Now().Unix()}
@@ -267,7 +285,7 @@ func (r *SQLiteRepo) ListVideosMissingTranscripts(ctx context.Context, channelID
 			return nil, err
 		}
 		if publishedAt != "" && publishedAt != "0000-01-01" {
-			_ = v.PublishedAt.UnmarshalText([]byte(publishedAt))
+			v.PublishedAt = parseDBTime(publishedAt)
 		}
 		videos = append(videos, v)
 	}
@@ -316,7 +334,7 @@ func (r *SQLiteRepo) GetTranscript(ctx context.Context, videoID string) (Transcr
 		return Transcript{}, fmt.Errorf("unmarshal transcript lines: %w", err)
 	}
 	if fetchedAt != "" {
-		_ = t.FetchedAt.UnmarshalText([]byte(fetchedAt))
+		t.FetchedAt = parseDBTime(fetchedAt)
 	}
 	return t, nil
 }
@@ -383,4 +401,20 @@ func (r *SQLiteRepo) SetState(ctx context.Context, key, value string) error {
 		ON CONFLICT(key) DO UPDATE SET value = excluded.value
 	`, key, value)
 	return err
+}
+
+// parseDBTime reads a time as the driver stores a time.Time ("2006-01-02
+// 15:04:05.999999999 -0700 MST"), or as SQLite's CURRENT_TIMESTAMP or
+// RFC 3339. It returns the zero time for anything else.
+func parseDBTime(s string) time.Time {
+	for _, layout := range []string{
+		"2006-01-02 15:04:05.999999999 -0700 MST",
+		time.DateTime,
+		time.RFC3339Nano,
+	} {
+		if t, err := time.Parse(layout, s); err == nil {
+			return t
+		}
+	}
+	return time.Time{}
 }

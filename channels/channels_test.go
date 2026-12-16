@@ -353,3 +353,128 @@ func TestSleepUntil(t *testing.T) {
 		t.Error("returned true after a cancel")
 	}
 }
+
+// The viewer reads while chug writes; WAL mode and a busy timeout keep
+// either from failing with "database is locked".
+func TestNewSQLiteRepo_Concurrency(t *testing.T) {
+	repo := newTestRepo(t)
+	var mode string
+	var timeout int
+	if err := repo.db.QueryRow(`PRAGMA journal_mode`).Scan(&mode); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.db.QueryRow(`PRAGMA busy_timeout`).Scan(&timeout); err != nil {
+		t.Fatal(err)
+	}
+	if mode != "wal" || timeout != 10000 {
+		t.Errorf("journal_mode %q, busy_timeout %d; want wal, 10000", mode, timeout)
+	}
+}
+
+func TestEstimatePublished(t *testing.T) {
+	seen := time.Date(2026, 12, 15, 12, 0, 0, 0, time.UTC)
+	day := 24 * time.Hour
+	tests := map[string]time.Duration{
+		"14h ago":              14 * time.Hour,
+		"9d ago":               9 * day,
+		"8 days ago":           8 * day,
+		"2w ago":               14 * day,
+		"3 weeks ago":          21 * day,
+		"2mo ago":              60 * day,
+		"1 month ago":          30 * day,
+		"8 months ago":         240 * day,
+		"1 year ago":           365 * day,
+		"13 years ago":         13 * 365 * day,
+		"Streamed 3 years ago": 3 * 365 * day,
+		"5 minutes ago":        5 * time.Minute,
+	}
+	for text, age := range tests {
+		got, ok := EstimatePublished(text, seen)
+		if !ok || !got.Equal(seen.Add(-age)) {
+			t.Errorf("%q: got %v, %v; want %v", text, got, ok, seen.Add(-age))
+		}
+	}
+	for _, text := range []string{"", "Premieres tomorrow", "Scheduled for 1/2/27", "3 fortnights ago"} {
+		if _, ok := EstimatePublished(text, seen); ok {
+			t.Errorf("%q: want not ok", text)
+		}
+	}
+}
+
+func TestVideoOrderAndPublishedEstimates(t *testing.T) {
+	ctx := context.Background()
+	repo := newTestRepo(t)
+	now := time.Now().UTC()
+	est := func(text string) time.Time {
+		at, _ := EstimatePublished(text, now)
+		return at
+	}
+	// As a listing arrives: newest first. "1 year ago" twice, so the tie
+	// is settled by listing order.
+	vs := []Video{
+		{ID: "new", ChannelID: "UC1", PublishedText: "2 days ago", PublishedAt: est("2 days ago")},
+		{ID: "mid1", ChannelID: "UC1", PublishedText: "1 year ago", PublishedAt: est("1 year ago")},
+		{ID: "mid2", ChannelID: "UC1", PublishedText: "1 year ago", PublishedAt: est("1 year ago")},
+		{ID: "old", ChannelID: "UC1", PublishedText: "5 years ago", PublishedAt: est("5 years ago")},
+	}
+	if err := repo.UpsertVideos(ctx, vs); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"new", "mid1", "mid2", "old"}
+	got, err := repo.ListVideosMissingTranscripts(ctx, "UC1", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ids(got), want) {
+		t.Errorf("pending order: got %v, want %v", ids(got), want)
+	}
+	all, err := repo.ListVideos(ctx, "UC1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ids(all), want) {
+		t.Errorf("list order: got %v, want %v", ids(all), want)
+	}
+	if d := all[0].PublishedAt.Sub(est("2 days ago")); d < -time.Second || d > time.Second {
+		t.Errorf("published_at read back as %v, want about %v", all[0].PublishedAt, est("2 days ago"))
+	}
+
+	// A later listing's coarser estimate doesn't replace the first one.
+	later := vs[0]
+	later.PublishedText, later.PublishedAt = "1 year ago", est("1 year ago")
+	if err := repo.UpsertVideos(ctx, []Video{later}); err != nil {
+		t.Fatal(err)
+	}
+	v, err := repo.GetVideo(ctx, "new")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := v.PublishedAt.Sub(est("2 days ago")); d < -time.Second || d > time.Second {
+		t.Errorf("first estimate replaced: got %v", v.PublishedAt)
+	}
+}
+
+func TestBackfillPublished(t *testing.T) {
+	ctx := context.Background()
+	repo := newTestRepo(t)
+	if err := repo.UpsertVideos(ctx, []Video{
+		{ID: "a", ChannelID: "UC1", PublishedText: "2 years ago"},
+		{ID: "b", ChannelID: "UC1", PublishedText: "Premieres soon"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repo.db.Exec(`UPDATE videos SET created_at = '2026-03-15 06:13:10'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.backfillPublished(ctx); err != nil {
+		t.Fatal(err)
+	}
+	a, _ := repo.GetVideo(ctx, "a")
+	want := time.Date(2024, 3, 15, 6, 13, 10, 0, time.UTC) // 730 days before
+	if !a.PublishedAt.Equal(want) {
+		t.Errorf("a: got %v, want %v", a.PublishedAt, want)
+	}
+	if b, _ := repo.GetVideo(ctx, "b"); !b.PublishedAt.IsZero() {
+		t.Errorf("b: got %v, want no estimate", b.PublishedAt)
+	}
+}
