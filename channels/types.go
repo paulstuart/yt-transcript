@@ -31,7 +31,7 @@ type Transcript struct {
 	VideoID     string
 	Lang        string
 	IsGenerated bool
-	Text        string                    // plain joined text (smooshed)
+	Text        string                        // plain joined text (smooshed)
 	Lines       []yttranscript.TranscriptLine // timestamped segments
 	FetchedAt   time.Time
 }
@@ -64,8 +64,20 @@ type Repository interface {
 	GetTranscript(ctx context.Context, videoID string) (Transcript, error)
 
 	// ListVideosMissingTranscripts returns up to limit videos for channelID
-	// that have no transcript row yet.
+	// that have no transcript row yet and aren't in failure backoff.
 	ListVideosMissingTranscripts(ctx context.Context, channelID string, limit int) ([]Video, error)
+
+	// ListChannels returns all channels.
+	ListChannels(ctx context.Context) ([]Channel, error)
+
+	// RecordTranscriptFailure counts a failed transcript fetch for a video.
+	RecordTranscriptFailure(ctx context.Context, videoID, errText string) error
+
+	// GetState returns the value stored under key, or "" if there is none.
+	GetState(ctx context.Context, key string) (string, error)
+
+	// SetState stores value under key.
+	SetState(ctx context.Context, key, value string) error
 
 	// Close releases any held resources.
 	Close() error

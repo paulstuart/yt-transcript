@@ -45,3 +45,6 @@ go.work.sum
 *.diff
 .DS_Store
 
+
+# run logs
+*.log

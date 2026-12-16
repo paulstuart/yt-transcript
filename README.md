@@ -85,20 +85,54 @@ auto-generated tracks each segment also has `words`, a list of
 
 ## Channel tools
 
-Two more commands collect transcripts for a whole channel into a SQLite
-database (`channels.db` by default). Both take a channel ID (`UCxxx`), handle
-(`@name`) or URL, and log to stderr.
+Two more commands collect transcripts for whole channels into a SQLite
+database (`channels.db` by default). Both are built to chug through a backlog
+a little at a time without getting the network blocked. Run either with `-h`
+for all flags.
 
 ```bash
-go run ./cmd/channels @somechannel      # record the channel's videos
-go run ./cmd/transcripts @somechannel   # fetch transcripts for them, in batches
+go run ./cmd/channels @somechannel      # add a channel: record its videos
+go run ./cmd/channels                   # refresh every channel in the database
+go run ./cmd/transcripts                # fetch transcripts, round-robin across channels
+go run ./cmd/transcripts @somechannel   # or for one channel
 ```
 
-`transcripts` fetches `-batch` videos per run (default 10), waiting `-delay`
-(default 10s) plus up to `-jitter` (default 3s) between fetches to avoid rate
-limits. If YouTube blocks the network (HTTP 429 or "Sign in to confirm you're
-not a bot"), it stops at once and exits 2: more requests only make a block
-last longer. Run either command with `-h` for all flags.
+### Video lists
+
+`channels` takes channel IDs (`UCxxx`), handles (`@name`) or URLs. A
+channel's first listing reads every page of its videos, pausing about 5 to 8
+seconds between pages. Later refreshes stop at the first video already
+recorded, which usually means one request per channel. If the first listing
+is cut short, what was read is kept and the next run reads the whole list
+again.
+
+### Transcripts
+
+`transcripts` fetches `-batch` transcripts per run (default 10), newest first,
+taking them round-robin from each channel's backlog so every channel makes
+progress. It waits `-delay` (default 20s) plus up to `-jitter` (default 10s)
+between fetches. A video whose fetch fails, such as one without captions, is
+retried after 2, 4 and 6 days, then skipped.
+
+### Blocks and the cooldown
+
+On HTTP 429, Google's "Sorry..." page or the bot check, either command stops
+at once, exits 2, and starts a cooldown (`-cooldown`, default 24h) stored in
+the database. Until it ends, both commands exit 2 without making any
+requests. More requests only make a block last longer.
+
+### Daily runs
+
+[scripts/daily.sh](scripts/daily.sh) does both steps: it refreshes every
+channel, then fetches up to `BATCH` transcripts (default 100, about 40 to 50
+minutes). It appends to `daily.log`. Run it once a day from cron or launchd,
+for example with this crontab line:
+
+```
+30 3 * * * /path/to/yt-transcript/scripts/daily.sh
+```
+
+It only gets anywhere from a network YouTube isn't blocking.
 
 ## Library usage
 

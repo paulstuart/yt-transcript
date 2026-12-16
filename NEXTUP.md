@@ -42,6 +42,12 @@ Also checked on 2026-12-15 from T-Mobile:
   `cmd/transcripts` stops at the first one (exit 2). Before, it carried on
   through the batch, which likely made the home block worse.
 
+- **Channels chug along politely.** `channels` with no arguments refreshes
+  every channel, reading only new videos once a channel's full list is in.
+  `transcripts` with no argument works round-robin across channels, backs
+  off videos that fail, and both commands honour a 24h cooldown after a
+  block. `scripts/daily.sh` runs both, for cron or launchd.
+
 Still open:
 
 - **Home IP:** blocked for captions since 2026-12-13. Check CC in Chrome at

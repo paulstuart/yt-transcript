@@ -9,7 +9,6 @@ import (
 	"math/rand/v2"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 	"time"
 
@@ -27,31 +26,36 @@ func main() {
 		jitter    time.Duration
 		lang      string
 		timeout   int
+		cooldown  time.Duration
 	)
 
 	flag.StringVar(&dbPath, "db", "channels.db", "path to SQLite database")
 	flag.StringVar(&logLevel, "log", "info", "log level: debug, info, warn, error")
-	flag.StringVar(&logFile, "logfile", "", "log output file (default: stderr)")
+	flag.StringVar(&logFile, "logfile", "", "append the log to this file (default: stderr)")
 	flag.IntVar(&batchSize, "batch", 10, "number of transcripts to fetch per run")
-	flag.DurationVar(&delay, "delay", 10*time.Second, "base delay between fetches")
-	flag.DurationVar(&jitter, "jitter", 3*time.Second, "maximum random jitter added to delay")
+	flag.DurationVar(&delay, "delay", 20*time.Second, "base delay between fetches")
+	flag.DurationVar(&jitter, "jitter", 10*time.Second, "maximum random jitter added to delay")
 	flag.StringVar(&lang, "lang", "en", "preferred transcript language")
 	flag.IntVar(&timeout, "timeout", 30, "per-fetch timeout in seconds")
+	flag.DurationVar(&cooldown, "cooldown", 24*time.Hour, "after a block, how long all runs make no requests")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: transcripts [flags] <channel>\n\n")
-		fmt.Fprintf(os.Stderr, "  <channel>  channel ID (UCxxx), handle (@name), channel name, or URL\n\n")
+		fmt.Fprintf(os.Stderr, "Usage: transcripts [flags] [channel]\n\n")
+		fmt.Fprintf(os.Stderr, "Fetches transcripts for videos that don't have one yet, newest first.\n")
+		fmt.Fprintf(os.Stderr, "With no channel, takes them round-robin from every channel.\n\n")
+		fmt.Fprintf(os.Stderr, "  channel  channel ID (UCxxx), handle (@name), channel name, or URL\n\n")
+		fmt.Fprintf(os.Stderr, "A video whose fetch fails is retried after 2, 4, then 6 days, then\n")
+		fmt.Fprintf(os.Stderr, "skipped for good.\n\n")
 		fmt.Fprintf(os.Stderr, "Flags:\n")
 		flag.PrintDefaults()
-		fmt.Fprintf(os.Stderr, "\nExits 1 if any fetch failed, 2 if YouTube blocked this network\n"+
-			"(HTTP 429 or a bot check); it stops at the first block.\n")
+		fmt.Fprintf(os.Stderr, "\nExits 1 if any fetch failed, 2 if YouTube blocked this network (HTTP 429\n"+
+			"or a bot check) or a cooldown from an earlier block is still running.\n")
 	}
 	flag.Parse()
 
-	if flag.NArg() != 1 {
+	if flag.NArg() > 1 {
 		flag.Usage()
 		os.Exit(1)
 	}
-	channelRef := flag.Arg(0)
 
 	// --- logging ---
 	var level slog.Level
@@ -61,7 +65,7 @@ func main() {
 	}
 	logW := os.Stderr
 	if logFile != "" {
-		f, err := os.Create(logFile)
+		f, err := os.OpenFile(logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "open log file: %v\n", err)
 			os.Exit(1)
@@ -85,25 +89,51 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	// --- resolve channel ID from DB ---
-	channelID, err := resolveChannelID(ctx, repo, channelRef)
-	if err != nil {
-		slog.Error("resolve channel", "ref", channelRef, "err", err)
+	// --- cooldown ---
+	if until, err := channels.BlockedUntil(ctx, repo); err != nil {
+		slog.Error("read cooldown", "err", err)
 		os.Exit(1)
+	} else if time.Now().Before(until) {
+		slog.Warn("cooling down after a block; making no requests", "until", until.Local())
+		os.Exit(2)
 	}
-	slog.Debug("resolved channel", "id", channelID)
+
+	// --- channels to work on ---
+	var chans []channels.Channel
+	if flag.NArg() == 1 {
+		ch, err := channels.ResolveChannel(ctx, repo, flag.Arg(0))
+		if err != nil {
+			slog.Error("resolve channel", "ref", flag.Arg(0), "err", err,
+				"hint", "run 'channels' first to add it")
+			os.Exit(1)
+		}
+		chans = []channels.Channel{ch}
+	} else {
+		chans, err = repo.ListChannels(ctx)
+		if err != nil {
+			slog.Error("list channels", "err", err)
+			os.Exit(1)
+		}
+	}
 
 	// --- find pending videos ---
-	pending, err := repo.ListVideosMissingTranscripts(ctx, channelID, batchSize)
-	if err != nil {
-		slog.Error("list pending videos", "err", err)
-		os.Exit(1)
+	lists := make([][]channels.Video, 0, len(chans))
+	names := make(map[string]string, len(chans)) // channel ID to name, for logs
+	for _, ch := range chans {
+		names[ch.ID] = ch.Name
+		l, err := repo.ListVideosMissingTranscripts(ctx, ch.ID, batchSize)
+		if err != nil {
+			slog.Error("list pending videos", "channel", ch.ID, "err", err)
+			os.Exit(1)
+		}
+		lists = append(lists, l)
 	}
+	pending := channels.Interleave(lists, batchSize)
 	if len(pending) == 0 {
-		slog.Info("no pending transcripts", "channel", channelID)
+		slog.Info("no pending transcripts", "channels", len(chans))
 		return
 	}
-	slog.Info("fetching transcripts", "pending", len(pending), "batch", batchSize,
+	slog.Info("starting batch", "pending", len(pending), "channels", len(chans),
 		"delay", delay, "jitter", jitter)
 
 	// --- fetch loop ---
@@ -111,46 +141,38 @@ func main() {
 	config := &yttranscript.TranscriptConfig{Lang: lang}
 
 	succeeded, failed := 0, 0
-	blocked := false
 	for i, video := range pending {
 		if ctx.Err() != nil {
 			slog.Info("interrupted", "fetched", succeeded, "failed", failed)
 			break
 		}
 
-		slog.Info("fetching transcript", "video", video.ID, "title", video.Title,
-			"progress", fmt.Sprintf("%d/%d", i+1, len(pending)))
+		slog.Info("fetching transcript", "video", video.ID, "channel", names[video.ChannelID],
+			"title", video.Title, "progress", fmt.Sprintf("%d/%d", i+1, len(pending)))
 
-		raw, err := client.FetchRawTranscript(video.ID, config)
+		err := fetchAndSave(ctx, repo, client, config, video)
 		if errors.Is(err, yttranscript.ErrBlocked) {
 			// More requests would only make the block last longer.
-			slog.Error("YouTube is blocking this network; stopping the batch. Don't retry from it today.",
-				"video", video.ID, "err", err,
+			until, cerr := channels.StartCooldown(ctx, repo, cooldown)
+			if cerr != nil {
+				slog.Error("save cooldown", "err", cerr)
+			}
+			slog.Error("YouTube is blocking this network; stopping",
+				"video", video.ID, "err", err, "cooldown until", until.Local(),
 				"not tried", len(pending)-i-1)
-			failed++
-			blocked = true
-			break
+			slog.Info("done", "succeeded", succeeded, "failed", failed)
+			os.Exit(2)
 		}
 		if err != nil {
-			slog.Warn("transcript fetch failed", "video", video.ID, "title", video.Title, "err", err)
 			failed++
-		} else {
-			smooshed, err := yttranscript.ProcessTranscript(raw)
-			if err != nil {
-				slog.Warn("transcript process failed", "video", video.ID, "err", err)
-				failed++
-			} else {
-				t := channels.TranscriptFromRaw(raw, smooshed.Text)
-				if err := repo.UpsertTranscript(ctx, t); err != nil {
-					slog.Error("save transcript", "video", video.ID, "err", err)
-					failed++
-				} else {
-					slog.Debug("transcript saved", "video", video.ID,
-						"lang", t.Lang, "generated", t.IsGenerated,
-						"lines", len(t.Lines), "chars", len(t.Text))
-					succeeded++
+			slog.Warn("transcript failed", "video", video.ID, "title", video.Title, "err", err)
+			if ctx.Err() == nil { // an interrupt isn't the video's fault
+				if rerr := repo.RecordTranscriptFailure(ctx, video.ID, err.Error()); rerr != nil {
+					slog.Error("record failure", "video", video.ID, "err", rerr)
 				}
 			}
+		} else {
+			succeeded++
 		}
 
 		// Delay between fetches, except after the last one.
@@ -168,55 +190,28 @@ func main() {
 	}
 
 	slog.Info("done", "succeeded", succeeded, "failed", failed)
-	if blocked {
-		os.Exit(2)
-	}
 	if failed > 0 {
 		os.Exit(1)
 	}
 }
 
-// resolveChannelID returns the UCxxx channel ID from any reference format.
-// It checks if the ref looks like a channel ID directly, otherwise looks it
-// up in the DB by handle or name.
-func resolveChannelID(ctx context.Context, repo channels.Repository, ref string) (string, error) {
-	// Strip URL down to the meaningful part.
-	ref = strings.TrimSpace(ref)
-	for _, prefix := range []string{
-		"https://www.youtube.com/channel/",
-		"http://www.youtube.com/channel/",
-	} {
-		if after, ok := strings.CutPrefix(ref, prefix); ok {
-			ref = strings.SplitN(after, "/", 2)[0]
-			break
-		}
+// fetchAndSave fetches, smooshes and stores one video's transcript.
+func fetchAndSave(ctx context.Context, repo channels.Repository, client *yttranscript.Client,
+	config *yttranscript.TranscriptConfig, video channels.Video) error {
+	raw, err := client.FetchRawTranscript(video.ID, config)
+	if err != nil {
+		return err
 	}
-	for _, prefix := range []string{
-		"https://www.youtube.com/",
-		"http://www.youtube.com/",
-	} {
-		if after, ok := strings.CutPrefix(ref, prefix); ok {
-			ref = strings.SplitN(after, "/", 2)[0]
-			break
-		}
+	smooshed, err := yttranscript.ProcessTranscript(raw)
+	if err != nil {
+		return fmt.Errorf("process: %w", err)
 	}
-
-	// Looks like a channel ID already.
-	if strings.HasPrefix(ref, "UC") && len(ref) >= 20 {
-		ch, err := repo.GetChannel(ctx, ref)
-		if err == nil {
-			return ch.ID, nil
-		}
-		if !errors.Is(err, channels.ErrNotFound) {
-			return "", err
-		}
-		return "", fmt.Errorf("channel %q not found in database; run 'channels' first to populate it", ref)
+	t := channels.TranscriptFromRaw(raw, smooshed.Text)
+	if err := repo.UpsertTranscript(ctx, t); err != nil {
+		return fmt.Errorf("save: %w", err)
 	}
-
-	// Handle or name lookup.
-	ch, err := repo.FindChannelByHandle(ctx, ref)
-	if errors.Is(err, channels.ErrNotFound) {
-		return "", fmt.Errorf("channel %q not found in database; run 'channels' first to populate it", ref)
-	}
-	return ch.ID, err
+	slog.Debug("transcript saved", "video", video.ID,
+		"lang", t.Lang, "generated", t.IsGenerated,
+		"lines", len(t.Lines), "chars", len(t.Text))
+	return nil
 }

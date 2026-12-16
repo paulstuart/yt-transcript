@@ -7,11 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
 	"time"
+
+	yttranscript "github.com/paulstuart/yt-transcript"
 )
 
 const (
@@ -37,16 +40,21 @@ var (
 // Fetcher retrieves video listings for YouTube channels.
 type Fetcher struct {
 	httpClient *http.Client
+
+	// PageDelay, plus up to PageJitter more, is the pause between pages of
+	// a channel's video list, so a long backlog isn't read in a burst.
+	PageDelay  time.Duration
+	PageJitter time.Duration
 }
 
 // NewFetcher creates a Fetcher with the default HTTP client.
 func NewFetcher() *Fetcher {
-	return &Fetcher{httpClient: defaultHTTPClient}
+	return NewFetcherWithClient(defaultHTTPClient)
 }
 
 // NewFetcherWithClient creates a Fetcher using a custom HTTP client.
 func NewFetcherWithClient(c *http.Client) *Fetcher {
-	return &Fetcher{httpClient: c}
+	return &Fetcher{httpClient: c, PageDelay: 5 * time.Second, PageJitter: 3 * time.Second}
 }
 
 // FetchChannel fetches the Channel metadata and all video listings for the
@@ -58,6 +66,15 @@ func NewFetcherWithClient(c *http.Client) *Fetcher {
 // Note: YouTube's channel browse response only provides relative publish times
 // ("2 years ago"). PublishedAt will be zero; PublishedText has the raw string.
 func (f *Fetcher) FetchChannel(ctx context.Context, channelRef string) (Channel, []Video, error) {
+	return f.FetchNewVideos(ctx, channelRef, nil)
+}
+
+// FetchNewVideos is FetchChannel for a refresh: the list comes newest first,
+// so it stops after the first page holding a video for which known returns
+// true. A nil known reads every page. If a page fails, it returns the videos
+// read so far along with the error; an error from a block wraps
+// yttranscript.ErrBlocked.
+func (f *Fetcher) FetchNewVideos(ctx context.Context, channelRef string, known func(videoID string) bool) (Channel, []Video, error) {
 	pageURL := normalizeChannelURL(channelRef)
 
 	pageHTML, err := f.fetchPage(ctx, pageURL)
@@ -82,15 +99,10 @@ func (f *Fetcher) FetchChannel(ctx context.Context, channelRef string) (Channel,
 		ch.ID = extractChannelIDFromHTML(pageHTML)
 	}
 
-	// Paginate through all continuation pages
-	for token != "" {
-		more, nextToken, err := f.fetchContinuation(ctx, apiKey, token)
-		if err != nil {
-			return ch, videos, fmt.Errorf("fetch continuation: %w", err)
-		}
-		videos = append(videos, more...)
-		token = nextToken
-	}
+	videos, err = paginate(ctx, videos, token, known, f.pause,
+		func(token string) ([]Video, string, error) {
+			return f.fetchContinuation(ctx, apiKey, token)
+		})
 
 	// Backfill channel ID on all videos
 	for i := range videos {
@@ -98,7 +110,69 @@ func (f *Fetcher) FetchChannel(ctx context.Context, channelRef string) (Channel,
 		videos[i].URL = "https://www.youtube.com/watch?v=" + videos[i].ID
 	}
 
-	return ch, videos, nil
+	return ch, videos, err
+}
+
+// paginate follows continuation tokens from the first page's videos and
+// token, pausing before each page, until there are no more pages or a page
+// holds a known video.
+func paginate(ctx context.Context, videos []Video, token string, known func(string) bool,
+	pause func(context.Context) error, next func(token string) ([]Video, string, error)) ([]Video, error) {
+	hasKnown := func(vs []Video) bool {
+		if known == nil {
+			return false
+		}
+		for _, v := range vs {
+			if known(v.ID) {
+				return true
+			}
+		}
+		return false
+	}
+	if hasKnown(videos) {
+		return videos, nil
+	}
+	for token != "" {
+		if err := pause(ctx); err != nil {
+			return videos, err
+		}
+		more, nextToken, err := next(token)
+		if err != nil {
+			return videos, fmt.Errorf("fetch continuation: %w", err)
+		}
+		videos = append(videos, more...)
+		if hasKnown(more) {
+			break
+		}
+		token = nextToken
+	}
+	return videos, nil
+}
+
+// pause waits PageDelay plus up to PageJitter, or until ctx is done.
+func (f *Fetcher) pause(ctx context.Context) error {
+	d := f.PageDelay
+	if f.PageJitter > 0 {
+		d += time.Duration(rand.Int64N(int64(f.PageJitter)))
+	}
+	select {
+	case <-time.After(d):
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// checkBlocked returns an error wrapping yttranscript.ErrBlocked if resp is
+// HTTP 429 or ended on Google's "Sorry..." page.
+func checkBlocked(resp *http.Response) error {
+	if resp.StatusCode == http.StatusTooManyRequests {
+		return fmt.Errorf("HTTP 429: %w", yttranscript.ErrBlocked)
+	}
+	if resp.Request != nil && strings.HasPrefix(resp.Request.URL.Path, "/sorry/") {
+		return fmt.Errorf("Google \"Sorry...\" page (HTTP %d): %w", resp.StatusCode, yttranscript.ErrBlocked)
+	}
+	return nil
 }
 
 // fetchPage performs a GET request and returns the response body as a string.
@@ -116,6 +190,9 @@ func (f *Fetcher) fetchPage(ctx context.Context, pageURL string) (string, error)
 	}
 	defer resp.Body.Close()
 
+	if err := checkBlocked(resp); err != nil {
+		return "", err
+	}
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
@@ -159,6 +236,9 @@ func (f *Fetcher) fetchContinuation(ctx context.Context, apiKey, token string) (
 	}
 	defer resp.Body.Close()
 
+	if err := checkBlocked(resp); err != nil {
+		return nil, "", fmt.Errorf("browse continuation: %w", err)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, "", fmt.Errorf("browse continuation HTTP %d", resp.StatusCode)
 	}
@@ -393,10 +473,12 @@ func parseChannelPage(data map[string]json.RawMessage) (Channel, []Video, string
 		var header struct {
 			// Classic layout
 			C4TabbedHeaderRenderer struct {
-				ChannelID       string `json:"channelId"`
-				Title           string `json:"title"`
+				ChannelID         string `json:"channelId"`
+				Title             string `json:"title"`
 				ChannelHandleText struct {
-					Runs []struct{ Text string `json:"text"` } `json:"runs"`
+					Runs []struct {
+						Text string `json:"text"`
+					} `json:"runs"`
 					SimpleText string `json:"simpleText"`
 				} `json:"channelHandleText"`
 			} `json:"c4TabbedHeaderRenderer"`

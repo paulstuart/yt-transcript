@@ -48,7 +48,31 @@ CREATE TABLE IF NOT EXISTS transcripts (
     fetched_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (video_id) REFERENCES videos(id)
 );
+
+-- Failed transcript fetches, so a video without captions doesn't stay at the
+-- front of the backlog. last_attempt_at is in Unix seconds.
+CREATE TABLE IF NOT EXISTS transcript_failures (
+    video_id        TEXT PRIMARY KEY,
+    attempts        INTEGER NOT NULL DEFAULT 0,
+    last_error      TEXT NOT NULL DEFAULT '',
+    last_attempt_at INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (video_id) REFERENCES videos(id)
+);
+
+-- Small key/value settings kept between runs, such as a block cooldown.
+CREATE TABLE IF NOT EXISTS fetch_state (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL DEFAULT ''
+);
 `
+
+// Retry policy for failed transcript fetches: after the nth failure a video
+// is skipped for n*FailureRetryAfter, and after MaxTranscriptAttempts
+// failures it is skipped for good.
+var (
+	FailureRetryAfter     = 2 * 24 * time.Hour
+	MaxTranscriptAttempts = 4
+)
 
 // SQLiteRepo is a SQLite-backed Repository.
 type SQLiteRepo struct {
@@ -207,17 +231,22 @@ func (r *SQLiteRepo) GetVideo(ctx context.Context, videoID string) (Video, error
 }
 
 // ListVideosMissingTranscripts returns up to limit videos for a channel that
-// have no transcript row yet. Pass limit <= 0 for all.
+// have no transcript row yet, leaving out those whose failures put them in
+// backoff (see FailureRetryAfter). Pass limit <= 0 for all.
 func (r *SQLiteRepo) ListVideosMissingTranscripts(ctx context.Context, channelID string, limit int) ([]Video, error) {
 	q := `
 		SELECT v.id, v.channel_id, v.title, v.url,
 		       COALESCE(v.published_at, ''), v.published_text, v.duration, v.view_count
 		FROM videos v
 		LEFT JOIN transcripts t ON t.video_id = v.id
+		LEFT JOIN transcript_failures f ON f.video_id = v.id
 		WHERE v.channel_id = ? AND t.video_id IS NULL
+		  AND (f.video_id IS NULL OR
+		       (f.attempts < ? AND f.last_attempt_at + f.attempts * ? <= ?))
 		ORDER BY COALESCE(v.published_at, '0000-01-01') DESC, v.rowid DESC
 	`
-	args := []any{channelID}
+	args := []any{channelID, MaxTranscriptAttempts,
+		int64(FailureRetryAfter / time.Second), time.Now().Unix()}
 	if limit > 0 {
 		q += " LIMIT ?"
 		args = append(args, limit)
@@ -304,4 +333,54 @@ func TranscriptFromRaw(raw *yttranscript.TranscriptRaw, smooshed string) Transcr
 		Lines:       raw.Lines,
 		FetchedAt:   time.Now().UTC(),
 	}
+}
+
+// ListChannels returns all channels, by name.
+func (r *SQLiteRepo) ListChannels(ctx context.Context) ([]Channel, error) {
+	rows, err := r.db.QueryContext(ctx, `SELECT id, handle, name FROM channels ORDER BY name, id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var chans []Channel
+	for rows.Next() {
+		var ch Channel
+		if err := rows.Scan(&ch.ID, &ch.Handle, &ch.Name); err != nil {
+			return nil, err
+		}
+		chans = append(chans, ch)
+	}
+	return chans, rows.Err()
+}
+
+// RecordTranscriptFailure counts a failed transcript fetch for a video.
+func (r *SQLiteRepo) RecordTranscriptFailure(ctx context.Context, videoID, errText string) error {
+	_, err := r.db.ExecContext(ctx, `
+		INSERT INTO transcript_failures (video_id, attempts, last_error, last_attempt_at)
+		VALUES (?, 1, ?, ?)
+		ON CONFLICT(video_id) DO UPDATE SET
+			attempts        = attempts + 1,
+			last_error      = excluded.last_error,
+			last_attempt_at = excluded.last_attempt_at
+	`, videoID, errText, time.Now().Unix())
+	return err
+}
+
+// GetState returns the value stored under key, or "" if there is none.
+func (r *SQLiteRepo) GetState(ctx context.Context, key string) (string, error) {
+	var v string
+	err := r.db.QueryRowContext(ctx, `SELECT value FROM fetch_state WHERE key = ?`, key).Scan(&v)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return v, err
+}
+
+// SetState stores value under key.
+func (r *SQLiteRepo) SetState(ctx context.Context, key, value string) error {
+	_, err := r.db.ExecContext(ctx, `
+		INSERT INTO fetch_state (key, value) VALUES (?, ?)
+		ON CONFLICT(key) DO UPDATE SET value = excluded.value
+	`, key, value)
+	return err
 }
