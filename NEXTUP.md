@@ -37,6 +37,11 @@ Also checked on 2026-12-15 from T-Mobile:
   lines as the live fetch and `testdata/more_advanced_testing.json`, with no
   word times. Saved as `testdata/MqC3tudPH6w.manual.{json3,srv3}`.
 
+- **Blocks stop batches.** Fetch errors wrap `ErrBlocked` on HTTP 429,
+  Google's "Sorry..." page, or the bot check from every client, and
+  `cmd/transcripts` stops at the first one (exit 2). Before, it carried on
+  through the batch, which likely made the home block worse.
+
 Still open:
 
 - **Home IP:** blocked for captions since 2026-12-13. Check CC in Chrome at

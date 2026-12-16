@@ -96,7 +96,9 @@ go run ./cmd/transcripts @somechannel   # fetch transcripts for them, in batches
 
 `transcripts` fetches `-batch` videos per run (default 10), waiting `-delay`
 (default 10s) plus up to `-jitter` (default 3s) between fetches to avoid rate
-limits. Run either command with `-h` for all flags.
+limits. If YouTube blocks the network (HTTP 429 or "Sign in to confirm you're
+not a bot"), it stops at once and exits 2: more requests only make a block
+last longer. Run either command with `-h` for all flags.
 
 ## Library usage
 
@@ -128,6 +130,9 @@ func main() {
   fetches and smooshes a transcript.
 - `(*Client) FetchRawTranscript(videoID, config) (*TranscriptRaw, error)`
   fetches without smooshing.
+- Fetch errors wrap `ErrBlocked` when YouTube is refusing the network: HTTP
+  429, Google's "Sorry..." page, or every player client getting the bot
+  check. Stop fetching from that network when you see it.
 - `ParseTranscript([]byte) (*TranscriptRaw, error)` reads a saved transcript in
   any format `-input` takes. Formats it recognizes but can't read return an
   error wrapping `ErrUnsupportedFormat`.

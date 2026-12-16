@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"html"
 	"io"
@@ -17,13 +18,19 @@ import (
 	"time"
 )
 
-const (
-	userAgent    = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-	innertubeURL = "https://www.youtube.com/youtubei/v1/player"
-)
+const userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+// ErrBlocked is wrapped by fetch errors that mean YouTube is refusing this
+// network: HTTP 429, Google's "Sorry..." page, or every player client told
+// "Sign in to confirm you're not a bot". More requests tend to make such a
+// block last longer, so a caller fetching many videos should stop.
+var ErrBlocked = errors.New("blocked by YouTube")
 
 var (
-	videoBaseURL     = "https://www.youtube.com/watch?v=%s" // a var so tests can point it elsewhere
+	// vars so tests can point them elsewhere
+	videoBaseURL = "https://www.youtube.com/watch?v=%s"
+	innertubeURL = "https://www.youtube.com/youtubei/v1/player"
+
 	apiKeyRegex      = regexp.MustCompile(`"INNERTUBE_API_KEY":\s*"([a-zA-Z0-9_-]+)"`)
 	visitorDataRegex = regexp.MustCompile(`"visitorData":"([^"]+)"`)
 	// No Client.Timeout: each fetch is bounded by its context instead, so a
@@ -107,6 +114,9 @@ func fetchPageInfo(ctx context.Context, videoID string) (apiKey, visitorData str
 	}
 	defer resp.Body.Close()
 
+	if err := checkBlocked(resp); err != nil {
+		return "", "", fmt.Errorf("fetch page: %w", err)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return "", "", fmt.Errorf("fetch page: HTTP %d", resp.StatusCode)
 	}
@@ -128,6 +138,19 @@ func fetchPageInfo(ctx context.Context, videoID string) (apiKey, visitorData str
 			return apiKey, visitorData, fmt.Errorf("read page body: %w", rerr)
 		}
 	}
+}
+
+// checkBlocked returns an error wrapping ErrBlocked if resp is HTTP 429 or
+// ended on Google's "Sorry..." page (www.google.com/sorry/...), which a
+// redirect can lead to.
+func checkBlocked(resp *http.Response) error {
+	if resp.StatusCode == http.StatusTooManyRequests {
+		return fmt.Errorf("HTTP 429: %w", ErrBlocked)
+	}
+	if resp.Request != nil && strings.HasPrefix(resp.Request.URL.Path, "/sorry/") {
+		return fmt.Errorf("Google \"Sorry...\" page (HTTP %d): %w", resp.StatusCode, ErrBlocked)
+	}
+	return nil
 }
 
 // extractInnertubeKey extracts the INNERTUBE_API_KEY from page HTML.
@@ -206,14 +229,22 @@ func fetchCaptionTracks(ctx context.Context, videoID string, pageTimeout time.Du
 	if err != nil {
 		errs = append(errs, fmt.Sprintf("watch page: %v", err))
 	}
+	// Blocked only if every client was: ANDROID_VR gets the bot check on
+	// its own, so it alone says nothing about the network.
+	allBlocked := true
 	for _, c := range innertubeClients {
 		tracks, err := fetchCaptionTracksWith(ctx, c, videoID, apiKey, visitorData)
 		if err == nil {
 			return tracks, nil
 		}
 		errs = append(errs, fmt.Sprintf("%s: %v", c.name, err))
+		allBlocked = allBlocked && errors.Is(err, ErrBlocked)
 	}
-	return nil, fmt.Errorf("no usable caption tracks for video %s (%s)", videoID, strings.Join(errs, "; "))
+	err = fmt.Errorf("no usable caption tracks for video %s (%s)", videoID, strings.Join(errs, "; "))
+	if allBlocked {
+		err = fmt.Errorf("%w: %w", ErrBlocked, err)
+	}
+	return nil, err
 }
 
 // fetchCaptionTracksWith calls the Innertube player API as client c. Tracks
@@ -266,6 +297,9 @@ func fetchCaptionTracksWith(ctx context.Context, c innertubeClient, videoID, api
 	}
 	defer resp.Body.Close()
 
+	if err := checkBlocked(resp); err != nil {
+		return nil, fmt.Errorf("innertube request: %w", err)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("innertube request: HTTP %d", resp.StatusCode)
 	}
@@ -313,6 +347,8 @@ func parsePlayerResponse(respBody []byte) ([]captionTrack, error) {
 	if len(raw) == 0 {
 		ps := data.PlayabilityStatus
 		switch {
+		case ps.Status == "LOGIN_REQUIRED" && strings.Contains(ps.Reason, "not a bot"):
+			return nil, fmt.Errorf("no caption tracks: %s: %s: %w", ps.Status, ps.Reason, ErrBlocked)
 		case ps.Status != "" && ps.Status != "OK" && ps.Reason != "":
 			return nil, fmt.Errorf("no caption tracks: %s: %s", ps.Status, ps.Reason)
 		case ps.Status != "" && ps.Status != "OK":
@@ -384,6 +420,9 @@ func fetchTranscriptData(ctx context.Context, videoID, trackURL string) ([]byte,
 	}
 	defer resp.Body.Close()
 
+	if err := checkBlocked(resp); err != nil {
+		return nil, fmt.Errorf("fetch transcript: %w", err)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("fetch transcript: HTTP %d", resp.StatusCode)
 	}

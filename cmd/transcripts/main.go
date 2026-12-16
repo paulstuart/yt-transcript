@@ -42,6 +42,8 @@ func main() {
 		fmt.Fprintf(os.Stderr, "  <channel>  channel ID (UCxxx), handle (@name), channel name, or URL\n\n")
 		fmt.Fprintf(os.Stderr, "Flags:\n")
 		flag.PrintDefaults()
+		fmt.Fprintf(os.Stderr, "\nExits 1 if any fetch failed, 2 if YouTube blocked this network\n"+
+			"(HTTP 429 or a bot check); it stops at the first block.\n")
 	}
 	flag.Parse()
 
@@ -109,6 +111,7 @@ func main() {
 	config := &yttranscript.TranscriptConfig{Lang: lang}
 
 	succeeded, failed := 0, 0
+	blocked := false
 	for i, video := range pending {
 		if ctx.Err() != nil {
 			slog.Info("interrupted", "fetched", succeeded, "failed", failed)
@@ -119,6 +122,15 @@ func main() {
 			"progress", fmt.Sprintf("%d/%d", i+1, len(pending)))
 
 		raw, err := client.FetchRawTranscript(video.ID, config)
+		if errors.Is(err, yttranscript.ErrBlocked) {
+			// More requests would only make the block last longer.
+			slog.Error("YouTube is blocking this network; stopping the batch. Don't retry from it today.",
+				"video", video.ID, "err", err,
+				"not tried", len(pending)-i-1)
+			failed++
+			blocked = true
+			break
+		}
 		if err != nil {
 			slog.Warn("transcript fetch failed", "video", video.ID, "title", video.Title, "err", err)
 			failed++
@@ -156,6 +168,9 @@ func main() {
 	}
 
 	slog.Info("done", "succeeded", succeeded, "failed", failed)
+	if blocked {
+		os.Exit(2)
+	}
 	if failed > 0 {
 		os.Exit(1)
 	}
