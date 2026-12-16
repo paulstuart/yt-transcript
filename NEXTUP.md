@@ -46,7 +46,9 @@ Also checked on 2026-12-15 from T-Mobile:
   every channel, reading only new videos once a channel's full list is in.
   `transcripts` with no argument works round-robin across channels, backs
   off videos that fail, and both commands honour a 24h cooldown after a
-  block. `scripts/daily.sh` runs both, for cron or launchd.
+  block. `scripts/daily.sh` runs both, for cron or launchd. `chug` does the same
+  in one long-running process: daily refresh, up to 200 transcripts a day,
+  sleeping through cooldowns and pausing on network errors.
 
 Still open:
 

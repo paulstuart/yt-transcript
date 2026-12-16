@@ -121,7 +121,7 @@ func main() {
 			break
 		}
 
-		err := refresh(ctx, repo, fetcher, ref)
+		err := channels.Refresh(ctx, repo, fetcher, ref)
 		if errors.Is(err, yttranscript.ErrBlocked) {
 			until, cerr := channels.StartCooldown(ctx, repo, cooldown)
 			if cerr != nil {
@@ -140,51 +140,4 @@ func main() {
 	if failed > 0 {
 		os.Exit(1)
 	}
-}
-
-// refresh fetches a channel's new videos and saves them, along with any it
-// read before a failure.
-func refresh(ctx context.Context, repo *channels.SQLiteRepo, fetcher *channels.Fetcher, ref string) error {
-	// Once a channel's whole list has been read, stop at the first video
-	// already recorded.
-	var known func(string) bool
-	if ch, err := channels.ResolveChannel(ctx, repo, ref); err == nil {
-		complete, err := channels.ListingComplete(ctx, repo, ch.ID)
-		if err != nil {
-			return fmt.Errorf("read listing state: %w", err)
-		}
-		if complete {
-			known = func(videoID string) bool {
-				_, err := repo.GetVideo(ctx, videoID)
-				return err == nil
-			}
-		}
-	}
-
-	slog.Info("fetching channel", "ref", ref, "full listing", known == nil)
-	ch, videos, fetchErr := fetcher.FetchNewVideos(ctx, ref, known)
-
-	if ch.ID == "" {
-		if fetchErr != nil {
-			return fetchErr
-		}
-		return errors.New("could not determine channel ID")
-	}
-	if err := repo.UpsertChannel(ctx, ch); err != nil {
-		return fmt.Errorf("save channel: %w", err)
-	}
-	if err := repo.UpsertVideos(ctx, videos); err != nil {
-		return fmt.Errorf("save videos: %w", err)
-	}
-	slog.Info("videos saved", "channel", ch.Name, "id", ch.ID, "videos", len(videos))
-
-	if fetchErr != nil {
-		return fetchErr
-	}
-	if known == nil {
-		if err := channels.MarkListingComplete(ctx, repo, ch.ID); err != nil {
-			return fmt.Errorf("save listing state: %w", err)
-		}
-	}
-	return nil
 }

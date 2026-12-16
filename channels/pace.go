@@ -3,6 +3,7 @@ package channels
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"time"
 )
 
@@ -10,6 +11,8 @@ import (
 const (
 	blockedUntilKey   = "blocked_until"
 	listingDonePrefix = "listing_complete:"
+	lastRefreshKey    = "last_refresh"
+	dailyCountPrefix  = "fetches:" // + local date, YYYY-MM-DD
 )
 
 // BlockedUntil returns when the cooldown after a block ends, or the zero
@@ -64,6 +67,69 @@ func Interleave(lists [][]Video, limit int) []Video {
 		}
 		if !added {
 			return out
+		}
+	}
+}
+
+// LastRefresh returns when every channel's video list was last refreshed,
+// or the zero time if never.
+func LastRefresh(ctx context.Context, repo Repository) (time.Time, error) {
+	v, err := repo.GetState(ctx, lastRefreshKey)
+	if err != nil || v == "" {
+		return time.Time{}, err
+	}
+	return time.Parse(time.RFC3339, v)
+}
+
+// SetLastRefresh records that every channel's video list was refreshed at t.
+func SetLastRefresh(ctx context.Context, repo Repository, t time.Time) error {
+	return repo.SetState(ctx, lastRefreshKey, t.UTC().Format(time.RFC3339))
+}
+
+// DailyCount returns how many transcript fetches were attempted on the local
+// date of t.
+func DailyCount(ctx context.Context, repo Repository, t time.Time) (int, error) {
+	v, err := repo.GetState(ctx, dailyCountPrefix+t.Format(time.DateOnly))
+	if err != nil || v == "" {
+		return 0, err
+	}
+	return strconv.Atoi(v)
+}
+
+// AddDailyCount counts one more transcript fetch on the local date of t.
+func AddDailyCount(ctx context.Context, repo Repository, t time.Time) error {
+	n, err := DailyCount(ctx, repo, t)
+	if err != nil {
+		return err
+	}
+	return repo.SetState(ctx, dailyCountPrefix+t.Format(time.DateOnly), strconv.Itoa(n+1))
+}
+
+// NextMidnight returns the start of the local day after t.
+func NextMidnight(t time.Time) time.Time {
+	y, m, d := t.Date()
+	return time.Date(y, m, d+1, 0, 0, 0, 0, t.Location())
+}
+
+// SleepUntil waits until the wall clock reaches t or ctx is done, and
+// reports whether it got to t. It checks the clock at least once a minute:
+// on macOS Go's timers stop while the machine sleeps, so one long timer
+// could fire hours late.
+func SleepUntil(ctx context.Context, t time.Time) bool {
+	return sleepUntil(ctx, t, time.Minute)
+}
+
+func sleepUntil(ctx context.Context, t time.Time, step time.Duration) bool {
+	t = t.Round(0) // compare wall clock, not the monotonic reading
+	for {
+		left := t.Sub(time.Now().Round(0))
+		if left <= 0 {
+			return true
+		}
+		select {
+		case <-time.After(min(left, step)):
+		case <-ctx.Done():
+			return false
 		}
 	}
 }

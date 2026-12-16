@@ -121,9 +121,28 @@ at once, exits 2, and starts a cooldown (`-cooldown`, default 24h) stored in
 the database. Until it ends, both commands exit 2 without making any
 requests. More requests only make a block last longer.
 
-### Daily runs
+### Running unattended with chug
 
-[scripts/daily.sh](scripts/daily.sh) does both steps: it refreshes every
+`chug` does both jobs in one long-running process, with no cron needed:
+
+```bash
+go run ./cmd/channels @somechannel      # add channels first
+go run ./cmd/chug -logfile chug.log     # then leave it running, in tmux or a terminal
+```
+
+It refreshes every channel's video list once a day (`-refresh-every`), and
+fetches transcripts round-robin across channels, 20 to 30s apart, up to
+`-daily` a day (default 200, counted by local date). At the cap it sleeps
+until shortly after midnight. After a block it sleeps through the cooldown
+and carries on. If YouTube can't be reached at all, as when the Mac wakes
+before its network is up, it pauses 5 minutes without blaming the video.
+Progress lives in the database, so Ctrl-C is safe and a restart picks up
+where it left off. It checks the clock at least once a minute, so time the
+Mac spends asleep counts.
+
+### Daily runs from cron
+
+As an alternative to `chug`, [scripts/daily.sh](scripts/daily.sh) does both steps: it refreshes every
 channel, then fetches up to `BATCH` transcripts (default 100, about 40 to 50
 minutes). It appends to `daily.log`. Run it once a day from cron or launchd,
 for example with this crontab line:

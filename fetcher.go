@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	neturl "net/url"
@@ -140,6 +141,14 @@ func fetchPageInfo(ctx context.Context, videoID string) (apiKey, visitorData str
 	}
 }
 
+// IsNetworkError reports whether err came from failing to reach YouTube at
+// all (no connection, a timeout), rather than from YouTube's answer. Such a
+// failure says nothing about the video, so it is worth trying again soon.
+func IsNetworkError(err error) bool {
+	var netErr net.Error // *url.Error, timeouts, context.DeadlineExceeded
+	return errors.As(err, &netErr)
+}
+
 // checkBlocked returns an error wrapping ErrBlocked if resp is HTTP 429 or
 // ended on Google's "Sorry..." page (www.google.com/sorry/...), which a
 // redirect can lead to.
@@ -234,6 +243,10 @@ func fetchCaptionTracks(ctx context.Context, videoID string, pageTimeout time.Du
 	// watch page failed: without visitorData VISIONOS gets the bot check
 	// too, which is a slow line's fault, not a block.
 	allBlocked := err == nil
+	// A connection failure means nothing is known about the video; keep it
+	// in the error chain so callers can tell (see IsNetworkError).
+	var netErr net.Error
+	errors.As(err, &netErr)
 	for _, c := range innertubeClients {
 		tracks, err := fetchCaptionTracksWith(ctx, c, videoID, apiKey, visitorData)
 		if err == nil {
@@ -241,10 +254,16 @@ func fetchCaptionTracks(ctx context.Context, videoID string, pageTimeout time.Du
 		}
 		errs = append(errs, fmt.Sprintf("%s: %v", c.name, err))
 		allBlocked = allBlocked && errors.Is(err, ErrBlocked)
+		if netErr == nil {
+			errors.As(err, &netErr)
+		}
 	}
 	err = fmt.Errorf("no usable caption tracks for video %s (%s)", videoID, strings.Join(errs, "; "))
-	if allBlocked {
+	switch {
+	case allBlocked:
 		err = fmt.Errorf("%w: %w", ErrBlocked, err)
+	case netErr != nil:
+		err = fmt.Errorf("%w (network: %w)", err, netErr)
 	}
 	return nil, err
 }

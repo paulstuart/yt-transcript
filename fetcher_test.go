@@ -233,3 +233,54 @@ func TestFetchTranscriptData_Blocked(t *testing.T) {
 		}
 	}
 }
+
+// Failing to reach YouTube is a network error, not a block, even when the
+// clients then get the bot check for lack of visitorData.
+func TestFetchCaptionTracks_NetworkError(t *testing.T) {
+	const bot = `{"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm you’re not a bot"}}`
+
+	t.Run("watch page times out", func(t *testing.T) {
+		release := make(chan struct{})
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/watch" {
+				w.Header().Set("Content-Type", "text/html")
+				w.(http.Flusher).Flush()
+				<-release // nothing useful ever arrives
+				return
+			}
+			fmt.Fprint(w, bot)
+		}))
+		defer srv.Close()
+		defer close(release) // before srv.Close, which waits for the handler
+		oldPage, oldPlayer := videoBaseURL, innertubeURL
+		videoBaseURL, innertubeURL = srv.URL+"/watch?v=%s", srv.URL+"/player"
+		defer func() { videoBaseURL, innertubeURL = oldPage, oldPlayer }()
+
+		_, err := fetchCaptionTracks(context.Background(), "x", 50*time.Millisecond)
+		if !IsNetworkError(err) || errors.Is(err, ErrBlocked) {
+			t.Errorf("got %v; want a network error, not a block", err)
+		}
+	})
+
+	t.Run("nothing listening", func(t *testing.T) {
+		srv := httptest.NewServer(http.NotFoundHandler())
+		url := srv.URL
+		srv.Close()
+		oldPage, oldPlayer := videoBaseURL, innertubeURL
+		videoBaseURL, innertubeURL = url+"/watch?v=%s", url+"/player"
+		defer func() { videoBaseURL, innertubeURL = oldPage, oldPlayer }()
+
+		_, err := fetchCaptionTracks(context.Background(), "x", time.Second)
+		if !IsNetworkError(err) || errors.Is(err, ErrBlocked) {
+			t.Errorf("got %v; want a network error, not a block", err)
+		}
+	})
+
+	t.Run("a refusal is not a network error", func(t *testing.T) {
+		fakeYouTube(t, map[string]string{"101": bot, "56": bot})
+		_, err := fetchCaptionTracks(context.Background(), "x", time.Second)
+		if IsNetworkError(err) {
+			t.Errorf("got %v; a bot check is not a network error", err)
+		}
+	})
+}

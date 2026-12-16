@@ -284,3 +284,72 @@ func TestPaginate_StopsOnPageWithoutVideos(t *testing.T) {
 		t.Errorf("empty later page: got %v after %d pages", err, fetched)
 	}
 }
+
+func TestDailyCountAndLastRefresh(t *testing.T) {
+	ctx := context.Background()
+	repo := newTestRepo(t)
+	day1 := time.Date(2026, 12, 15, 23, 59, 0, 0, time.Local)
+	day2 := day1.Add(2 * time.Minute)
+
+	for range 3 {
+		if err := AddDailyCount(ctx, repo, day1); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := AddDailyCount(ctx, repo, day2); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := DailyCount(ctx, repo, day1); n != 3 || err != nil {
+		t.Errorf("day 1: got %d, %v; want 3", n, err)
+	}
+	if n, err := DailyCount(ctx, repo, day2); n != 1 || err != nil {
+		t.Errorf("day 2: got %d, %v; want 1", n, err)
+	}
+
+	last, err := LastRefresh(ctx, repo)
+	if err != nil || !last.IsZero() {
+		t.Fatalf("fresh database: got %v, %v", last, err)
+	}
+	if err := SetLastRefresh(ctx, repo, day1); err != nil {
+		t.Fatal(err)
+	}
+	if last, _ := LastRefresh(ctx, repo); !last.Equal(day1) {
+		t.Errorf("got %v, want %v", last, day1)
+	}
+}
+
+func TestNextMidnight(t *testing.T) {
+	loc, err := time.LoadLocation("America/Los_Angeles")
+	if err != nil {
+		t.Skip(err)
+	}
+	tests := map[string]struct{ in, want time.Time }{
+		"evening":        {time.Date(2026, 12, 15, 16, 30, 0, 0, loc), time.Date(2026, 12, 16, 0, 0, 0, 0, loc)},
+		"year end":       {time.Date(2026, 12, 31, 23, 0, 0, 0, loc), time.Date(2027, 1, 1, 0, 0, 0, 0, loc)},
+		"spring forward": {time.Date(2027, 3, 13, 12, 0, 0, 0, loc), time.Date(2027, 3, 14, 0, 0, 0, 0, loc)},
+	}
+	for name, tt := range tests {
+		if got := NextMidnight(tt.in); !got.Equal(tt.want) {
+			t.Errorf("%s: got %v, want %v", name, got, tt.want)
+		}
+	}
+}
+
+func TestSleepUntil(t *testing.T) {
+	start := time.Now()
+	if !sleepUntil(context.Background(), start.Add(30*time.Millisecond), 10*time.Millisecond) {
+		t.Fatal("returned false without a cancel")
+	}
+	if took := time.Since(start); took < 30*time.Millisecond {
+		t.Errorf("woke after %v, want at least 30ms", took)
+	}
+	if !SleepUntil(context.Background(), start.Add(-time.Hour)) {
+		t.Error("a time in the past should return at once, true")
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if sleepUntil(ctx, time.Now().Add(time.Hour), time.Minute) {
+		t.Error("returned true after a cancel")
+	}
+}

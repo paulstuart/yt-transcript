@@ -117,18 +117,15 @@ func main() {
 	}
 
 	// --- find pending videos ---
-	lists := make([][]channels.Video, 0, len(chans))
 	names := make(map[string]string, len(chans)) // channel ID to name, for logs
 	for _, ch := range chans {
 		names[ch.ID] = ch.Name
-		l, err := repo.ListVideosMissingTranscripts(ctx, ch.ID, batchSize)
-		if err != nil {
-			slog.Error("list pending videos", "channel", ch.ID, "err", err)
-			os.Exit(1)
-		}
-		lists = append(lists, l)
 	}
-	pending := channels.Interleave(lists, batchSize)
+	pending, err := channels.PendingVideos(ctx, repo, chans, batchSize)
+	if err != nil {
+		slog.Error("list pending videos", "err", err)
+		os.Exit(1)
+	}
 	if len(pending) == 0 {
 		slog.Info("no pending transcripts", "channels", len(chans))
 		return
@@ -150,7 +147,7 @@ func main() {
 		slog.Info("fetching transcript", "video", video.ID, "channel", names[video.ChannelID],
 			"title", video.Title, "progress", fmt.Sprintf("%d/%d", i+1, len(pending)))
 
-		err := fetchAndSave(ctx, repo, client, config, video)
+		err := channels.FetchTranscript(ctx, repo, client, config, video)
 		if errors.Is(err, yttranscript.ErrBlocked) {
 			// More requests would only make the block last longer.
 			until, cerr := channels.StartCooldown(ctx, repo, cooldown)
@@ -166,11 +163,6 @@ func main() {
 		if err != nil {
 			failed++
 			slog.Warn("transcript failed", "video", video.ID, "title", video.Title, "err", err)
-			if ctx.Err() == nil { // an interrupt isn't the video's fault
-				if rerr := repo.RecordTranscriptFailure(ctx, video.ID, err.Error()); rerr != nil {
-					slog.Error("record failure", "video", video.ID, "err", rerr)
-				}
-			}
 		} else {
 			succeeded++
 		}
@@ -193,25 +185,4 @@ func main() {
 	if failed > 0 {
 		os.Exit(1)
 	}
-}
-
-// fetchAndSave fetches, smooshes and stores one video's transcript.
-func fetchAndSave(ctx context.Context, repo channels.Repository, client *yttranscript.Client,
-	config *yttranscript.TranscriptConfig, video channels.Video) error {
-	raw, err := client.FetchRawTranscript(video.ID, config)
-	if err != nil {
-		return err
-	}
-	smooshed, err := yttranscript.ProcessTranscript(raw)
-	if err != nil {
-		return fmt.Errorf("process: %w", err)
-	}
-	t := channels.TranscriptFromRaw(raw, smooshed.Text)
-	if err := repo.UpsertTranscript(ctx, t); err != nil {
-		return fmt.Errorf("save: %w", err)
-	}
-	slog.Debug("transcript saved", "video", video.ID,
-		"lang", t.Lang, "generated", t.IsGenerated,
-		"lines", len(t.Lines), "chars", len(t.Text))
-	return nil
 }
