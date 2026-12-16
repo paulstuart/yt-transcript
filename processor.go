@@ -10,9 +10,12 @@ import (
 // ParagraphGap is the estimated silence, in seconds, that counts as a pause
 // worth breaking a paragraph at when the text has no sentence ends to use.
 //
-// YouTube cue durations overlap, so silence can't be read from them. It is
-// estimated as the start-to-start gap minus the time the previous cue's text
-// takes to say at the transcript's median speaking rate.
+// YouTube cue durations overlap, so silence can't be read from them. When
+// both cues have word start times (auto-generated json3 and srv3 tracks), it
+// is the gap from the previous cue's last word to the next cue's first, less
+// the time that last word takes to say. Otherwise it is the start-to-start
+// gap of the cues, less the time the previous cue's text takes to say. Both
+// use the transcript's median speaking rate.
 var ParagraphGap = 2.0
 
 // Paragraph sizing, in bytes of smooshed text.
@@ -31,6 +34,7 @@ type segment struct {
 	start  float64 // seconds
 	offset int     // byte offset of its first word in the joined text
 	pause  float64 // estimated silence before it, in seconds
+	words  []Word  // word start times, if the caption format has them
 }
 
 // ProcessTranscript converts YouTube's caption cues into one smooshed text,
@@ -94,18 +98,32 @@ func joinSegments(lines []TranscriptLine) (string, []segment) {
 		if b.Len() > 0 {
 			b.WriteByte(' ')
 		}
-		segs = append(segs, segment{start: line.Start, offset: b.Len()})
+		segs = append(segs, segment{start: line.Start, offset: b.Len(), words: line.Words})
 		b.WriteString(strings.Join(words, " "))
 	}
 	return b.String(), segs
 }
 
-// estimatePauses sets each segment's pause: its start-to-start gap from the
-// previous segment, less the time the previous segment's text takes to say at
-// the median rate in seconds per byte.
+// estimatePauses sets each segment's pause. Where it and the previous
+// segment both have word times, the pause is the gap after the previous
+// segment's last word, less the time that word takes to say. Otherwise it is
+// the start-to-start gap from the previous segment, less the time the
+// previous segment's text takes to say. Speaking time comes from the median
+// rate in seconds per byte, measured between words where there are word
+// times and between segments otherwise.
 func estimatePauses(text string, segs []segment) {
 	if len(segs) < 2 {
 		return
+	}
+	if rate, ok := wordRate(segs); ok {
+		for i := 1; i < len(segs); i++ {
+			prev, cur := segs[i-1].words, segs[i].words
+			if len(prev) == 0 || len(cur) == 0 {
+				continue
+			}
+			last := prev[len(prev)-1]
+			segs[i].pause = cur[0].Start - last.Start - rate*float64(len(last.Text)+1)
+		}
 	}
 	size := func(i int) int { // bytes of segment i, with its trailing space
 		if i+1 < len(segs) {
@@ -125,8 +143,31 @@ func estimatePauses(text string, segs []segment) {
 	slices.Sort(rates)
 	rate := rates[len(rates)/2]
 	for i := 1; i < len(segs); i++ {
+		if len(segs[i-1].words) > 0 && len(segs[i].words) > 0 {
+			continue // set from word times above
+		}
 		segs[i].pause = segs[i].start - segs[i-1].start - rate*float64(size(i-1))
 	}
+}
+
+// wordRate returns the median speaking rate, in seconds per byte, between
+// consecutive words within segments, counting each word's trailing space.
+// ok is false if no segment has two timed words.
+func wordRate(segs []segment) (rate float64, ok bool) {
+	var rates []float64
+	for _, s := range segs {
+		for j := 1; j < len(s.words); j++ {
+			w := s.words[j-1]
+			if gap := s.words[j].Start - w.Start; gap > 0 {
+				rates = append(rates, gap/float64(len(w.Text)+1))
+			}
+		}
+	}
+	if len(rates) == 0 {
+		return 0, false
+	}
+	slices.Sort(rates)
+	return rates[len(rates)/2], true
 }
 
 // findBreaks returns, in order, the offsets of the spaces in text that become

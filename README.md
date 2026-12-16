@@ -46,10 +46,11 @@ yttranscript -video dQw4w9WgXcQ -indent -filename rick.json
 | `-filename` | stdout  | Write the output to this file                    |
 | `-timeout`  | 10      | Timeout for the whole fetch, in seconds          |
 
-Give exactly one of `-video` and `-input`. `-input` takes YouTube's plain
-timedtext XML or the JSON that `-raw` writes, and works out which from the
-content. YouTube's `srv3` and `json3` caption formats are recognized but not
-read yet. `-lang` and `-timeout` apply only to `-video`.
+Give exactly one of `-video` and `-input`. `-input` takes YouTube's `json3`,
+`srv3` or plain timedtext XML caption formats, or the JSON that `-raw` writes,
+and works out which from the content. yt-dlp writes `json3` with
+`--sub-format json3`; its default, WebVTT, isn't read. `-lang` and `-timeout`
+apply only to `-video`.
 
 Set `YTT_DEBUG=1` to dump HTTP requests and responses to stderr.
 
@@ -78,7 +79,9 @@ JavaScript consumers need to index the encoded bytes. `VideoTitle` is not
 currently filled in.
 
 With `-raw`, the output is a `TranscriptRaw`: the same metadata fields plus
-`Lines`, a list of `{ "text", "start", "duration" }` segments.
+`Lines`, a list of `{ "text", "start", "duration" }` segments. On
+auto-generated tracks each segment also has `words`, a list of
+`{ "text", "start" }` with each word's start time in seconds.
 
 ## Channel tools
 
@@ -126,12 +129,12 @@ func main() {
 - `(*Client) FetchRawTranscript(videoID, config) (*TranscriptRaw, error)`
   fetches without smooshing.
 - `ParseTranscript([]byte) (*TranscriptRaw, error)` reads a saved transcript in
-  either format `-input` takes. Formats it recognizes but can't read return an
+  any format `-input` takes. Formats it recognizes but can't read return an
   error wrapping `ErrUnsupportedFormat`.
 - `ProcessTranscript(*TranscriptRaw) (*Smooshed, error)` smooshes a transcript
   you already have.
 
-`videoID` accepts a plain ID, a watch URL or a `youtu.be` URL. A nil `config`
+`videoID` accepts a plain ID, a watch URL, a `youtu.be` URL or a Shorts URL. A nil `config`
 means English. When several tracks match, a manual track is preferred over an
 auto-generated one.
 
@@ -148,9 +151,11 @@ boundaries fall:
   pause, if that pause is at least `ParagraphGap` seconds (default 2);
 - otherwise at the segment boundary closest to `ParagraphTarget`.
 
-A pause is estimated as the start-to-start gap minus the time the previous
-segment's text takes to say at the transcript's median rate, because YouTube's
-cue durations overlap. No paragraph is longer than `ParagraphMax` bytes
+YouTube's cue durations overlap, so pauses are estimated. When both segments
+have word times, the pause is the gap after the previous segment's last word,
+less the time that word takes to say at the transcript's median rate.
+Otherwise it is the start-to-start gap, less the time the previous segment's
+text takes to say. No paragraph is longer than `ParagraphMax` bytes
 (default 1200) unless a single word is, and text shorter than that is not
 split. Each index offset points at its segment's first word.
 

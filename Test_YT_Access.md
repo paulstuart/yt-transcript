@@ -15,7 +15,7 @@ requests can make the block last longer.
 | Home (wired, `eno1`, 192.168.1.x) | Blocked. Captions get HTTP 429, or Google's "Sorry... your computer or network may be sending automated queries" page, even in real Chrome: turning on CC shows nothing. The player API told our fetcher "Sign in to confirm you're not a bot". Video still plays. Still blocked more than a day later. |
 | DigitalOcean droplet `do-ams` (Amsterdam) | Blocked on the first request: yt-dlp got "Sign in to confirm you're not a bot". Datacenter IPs are suspect from the start. |
 | Phone hotspot (from the Mac, 2026-12-15) | Step 4: watch page 200, `playabilityStatus` OK, and the page HTML had `captionTracks` (`exp=xpe` URLs, which need `pot`). ANDROID_VR player API: 200 with `LOGIN_REQUIRED`, "Sign in to confirm you're not a bot". Stopped there; yt-dlp not tried. Step 3: CC in Guest Chrome worked, but slowly; captions only appeared after leaving the video and coming back. So the IP isn't blocked for the web player; YouTube is challenging the ANDROID_VR client. Step 5 (yt-dlp 2026.12.12 from git, ~15:13): `tv_samsung` client UNPLAYABLE, `visionos` client returned caption tracks with no `exp=xpe` and no `pot`, but the `timedtext` download got HTTP 429. Stopped. |
-| T-Mobile Home Internet (backup line, from the Mac, 2026-12-15) | **Works, but very slow.** Step 4 (build with visionos + ANDROID_VR): timed out fetching the 1.5 MB watch page within the CLI's 10 s `-timeout`, before any player API call. Step 5 (yt-dlp, `msh1mcQhMTQ`): watch page timed out there too, but the `visionos` client got an `asr` English track and both `json3` and `srv3` downloaded. Saved as `testdata/msh1mcQhMTQ.auto.{json3,srv3}`; both have per-word timing. Step 4 retried with `-timeout 90`: **exit 0**. VISIONOS returned the tracks on the first try and the timedtext download worked (27 lines, `IsGenerated` true). |
+| T-Mobile Home Internet (backup line, from the Mac, 2026-12-15) | **Works, but very slow.** Step 4 (build with visionos + ANDROID_VR): timed out fetching the 1.5 MB watch page within the CLI's 10 s `-timeout`, before any player API call. Step 5 (yt-dlp, `msh1mcQhMTQ`): watch page timed out there too, but the `visionos` client got an `asr` English track and both `json3` and `srv3` downloaded. Saved as `testdata/msh1mcQhMTQ.auto.{json3,srv3}`; both have per-word timing. Step 4 retried with `-timeout 90`: **exit 0**. VISIONOS returned the tracks on the first try and the timedtext download worked (27 lines, `IsGenerated` true). Later (15:49 to 15:58), after the fetcher changed: VISIONOS *without* visitorData was refused as a bot; ANDROID_VR was refused with and without it; VISIONOS with visitorData from a partial page read worked, json3 with 168 timed words. |
 
 Video plays while captions fail because the two come from different Google
 services. "YouTube works in my browser" doesn't mean captions will.
@@ -153,9 +153,10 @@ echo "exit=$?"
 | a parse error mentioning `EOF` | Empty 200 response: the caption URL wanted a `pot` token. That's a fetcher problem, not a block. |
 | `fetch page: HTTP 429` | Blocked at the watch page. Stop. |
 
-Our fetcher strips `&fmt=srv3` from the track URL (`fetchTranscriptXML` in
-fetcher.go), so it only ever gets the plain format. Use yt-dlp for `json3`
-and `srv3`.
+Since 2026-12-15 the fetcher downloads `json3` (`fetchTranscriptData` in
+fetcher.go), so `-raw` output has per-word `words` on auto-generated
+tracks. On a slow line, add `-timeout 90`. Use yt-dlp to save the `json3`
+and `srv3` files themselves.
 
 ## 5. yt-dlp (about 6 requests)
 

@@ -199,6 +199,44 @@ func TestProcessTranscript_UnpunctuatedBreaksAtPause(t *testing.T) {
 	checkIndex(t, &TranscriptRaw{Lines: lines}, result)
 }
 
+func TestProcessTranscript_UnpunctuatedBreaksAtWordTimedPause(t *testing.T) {
+	// Cues start evenly, so their start times show no pause. The word times
+	// show one: segment 19's words are all said in its first 0.7s, leaving
+	// a silence before segment 20.
+	var lines []TranscriptLine
+	for i := range 40 {
+		start := 3.0 * float64(i)
+		step := 0.45 // seconds per word
+		if i == 19 {
+			step = 0.1
+		}
+		line := TranscriptLine{Text: "some words without any punctuation at all", Start: start, Duration: 3}
+		for j, w := range strings.Fields(line.Text) {
+			line.Words = append(line.Words, Word{Text: w, Start: start + step*float64(j)})
+		}
+		lines = append(lines, line)
+	}
+	breakAt20 := func(lines []TranscriptLine) bool {
+		result, err := ProcessTranscript(&TranscriptRaw{Lines: lines})
+		if err != nil {
+			t.Fatal(err)
+		}
+		checkIndex(t, &TranscriptRaw{Lines: lines}, result)
+		return strings.HasSuffix(result.Text[:result.Indexes[20].Offset], "\n\n")
+	}
+	if !breakAt20(lines) {
+		t.Error("no paragraph break at the word-timed pause before segment 20")
+	}
+
+	// Without word times, the same cues give no reason to break there.
+	for i := range lines {
+		lines[i].Words = nil
+	}
+	if breakAt20(lines) {
+		t.Error("broke before segment 20 without word times; the test shows nothing")
+	}
+}
+
 func TestProcessTranscript_ShortTextHasNoBreaks(t *testing.T) {
 	lines := []TranscriptLine{
 		{Text: "One sentence.", Start: 0, Duration: 1},

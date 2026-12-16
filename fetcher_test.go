@@ -1,8 +1,13 @@
 package yttranscript
 
 import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParsePlayerResponse(t *testing.T) {
@@ -81,5 +86,34 @@ func TestNeedsPOToken(t *testing.T) {
 		if got := needsPOToken(u); got != want {
 			t.Errorf("needsPOToken(%q) = %v, want %v", u, got, want)
 		}
+	}
+}
+
+// fetchPageInfo must stop reading once it has the key and visitorData, not
+// wait for the rest of a 1.5 MB page on a slow line.
+func TestFetchPageInfo_StopsEarly(t *testing.T) {
+	release := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		fmt.Fprint(w, strings.Repeat("x", 40<<10))
+		fmt.Fprint(w, `"INNERTUBE_API_KEY":"AIzaTEST","visitorData":"CgtVISITOR"`)
+		w.(http.Flusher).Flush()
+		<-release // the rest of the page never arrives
+	}))
+	defer srv.Close()
+	defer close(release)
+
+	old := videoBaseURL
+	videoBaseURL = srv.URL + "/watch?v=%s"
+	defer func() { videoBaseURL = old }()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	key, vd, err := fetchPageInfo(ctx, "msh1mcQhMTQ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if key != "AIzaTEST" || vd != "CgtVISITOR" {
+		t.Errorf("got key %q, visitorData %q", key, vd)
 	}
 }

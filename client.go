@@ -12,8 +12,9 @@ type Client struct {
 	timeout time.Duration
 }
 
-// NewClient creates a new YouTube transcript client.
-// timeoutSeconds is applied per-request.
+// NewClient creates a new YouTube transcript client. timeoutSeconds bounds
+// a whole fetch: the player API, the caption download and, if needed, the
+// watch page, together.
 func NewClient(timeoutSeconds int) *Client {
 	return &Client{
 		timeout: time.Duration(timeoutSeconds) * time.Second,
@@ -37,19 +38,9 @@ func (c *Client) FetchRawTranscript(videoID string, config *TranscriptConfig) (*
 	ctx, cancel := context.WithTimeout(context.Background(), c.timeout)
 	defer cancel()
 
-	pageHTML, err := fetchVideoPage(ctx, vid)
-	if err != nil {
-		return nil, fmt.Errorf("fetch video page for %s: %w", vid, err)
-	}
-
-	apiKey, err := extractInnertubeKey(pageHTML)
-	if err != nil {
-		return nil, fmt.Errorf("extract innertube key for %s: %w", vid, err)
-	}
-
-	visitorData := extractVisitorData(pageHTML)
-
-	tracks, err := fetchCaptionTracks(ctx, vid, apiKey, visitorData)
+	// The watch page, if a client needs it, gets at most half the time: on a
+	// slow line it can take most of a minute.
+	tracks, err := fetchCaptionTracks(ctx, vid, c.timeout/2)
 	if err != nil {
 		return nil, fmt.Errorf("fetch caption tracks for %s: %w", vid, err)
 	}
@@ -59,15 +50,16 @@ func (c *Client) FetchRawTranscript(videoID string, config *TranscriptConfig) (*
 		return nil, fmt.Errorf("select track for %s lang=%s: %w", vid, lang, err)
 	}
 
-	xmlStr, err := fetchTranscriptXML(ctx, vid, track.BaseURL)
+	data, err := fetchTranscriptData(ctx, vid, track.BaseURL)
 	if err != nil {
-		return nil, fmt.Errorf("fetch transcript XML for %s: %w", vid, err)
+		return nil, fmt.Errorf("fetch transcript for %s: %w", vid, err)
 	}
 
-	lines, err := parseTranscriptXML(xmlStr)
+	parsed, err := ParseTranscript(data)
 	if err != nil {
 		return nil, fmt.Errorf("parse transcript for %s: %w", vid, err)
 	}
+	lines := parsed.Lines
 
 	return &TranscriptRaw{
 		VideoID:        vid,

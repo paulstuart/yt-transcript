@@ -16,6 +16,16 @@ type TranscriptLine struct {
 	Text     string  `json:"text"`
 	Start    float64 `json:"start"`
 	Duration float64 `json:"duration"`
+	// Words has each word's start time when the caption format carries
+	// them: YouTube's json3 and srv3 formats do for auto-generated tracks.
+	// It is empty otherwise.
+	Words []Word `json:"words,omitempty"`
+}
+
+// Word is one word of a caption line with the time it is spoken.
+type Word struct {
+	Text  string  `json:"text"`
+	Start float64 `json:"start"` // seconds from the start of the video
 }
 
 // TranscriptInfo represents the metadata comprising TranscriptRaw

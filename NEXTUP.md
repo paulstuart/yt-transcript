@@ -9,54 +9,43 @@ timing (see "To investigate" in [docs/PLAN_smoosh.md](docs/PLAN_smoosh.md)). If
 they do, parse them, so the smoosher can break paragraphs at real pauses instead
 of estimated ones. Write the parsers against real files, not from memory.
 
-## Where things stand
+## Where things stand (2026-12-15)
 
-- **Smoosher rework is committed.** `ProcessTranscript` normalizes whitespace,
-  breaks paragraphs by size at sentence ends, falls back to estimated pauses,
-  and keeps the index exact. The fixtures are `testdata/test_transcript.json`
-  and `testdata/more_advanced_testing.json`.
-- **`-input` is done but not committed:** `captions.go`, `captions_test.go`,
-  `cmd/yttranscript/main.go` and `README.md`. `ParseTranscript` reads plain
-  timedtext XML and `-raw` JSON. It recognizes `srv3` (`<timedtext>` root) and
-  `json3` (`events` key) and returns `ErrUnsupportedFormat` for them, which is
-  where the new parsers go. Tests pass (`go test -short ./...`).
-- **The fetcher strips `&fmt=srv3`.** The ANDROID_VR track URLs already ask for
-  `srv3`, and `fetchTranscriptXML` (fetcher.go) removes it to get the plain
-  format.
+Done:
 
-## Blocker: YouTube is blocking captions from both networks we tried
+- **Access works from the T-Mobile Home Internet line** with the `VISIONOS`
+  Innertube client (settings copied from yt-dlp). ANDROID_VR got "Sign in to
+  confirm you're not a bot" on the phone hotspot. Network-by-network results
+  are in [Test_YT_Access.md](Test_YT_Access.md).
+- **Word timing exists** in auto-generated tracks: `segs[].tOffsetMs` in
+  `json3`, `<s t>` in `srv3`. Real files are in
+  `testdata/msh1mcQhMTQ.auto.{json3,srv3}`.
+- **`ParseTranscript` reads `json3` and `srv3`** and fills
+  `TranscriptLine.Words` with each word's start time.
+- **The smoosher uses word times for pauses** where both cues have them, and
+  falls back to the cue-level estimate elsewhere.
+- **The fetcher downloads `json3`**, so live fetches get word times too. It
+  reads the watch page only until it has the API key and visitorData (both
+  in the first ~64 KB of ~1.5 MB). On T-Mobile, 2026-12-15 15:53, VISIONOS
+  *without* visitorData got "not a bot", so it needs the page; ANDROID_VR got
+  "not a bot" with and without it, on both mobile networks.
 
-- **Home IP.** Caption downloads get HTTP 429 or Google's "Sorry..." page, even
-  from real Chrome (turning on CC shows nothing). It has lasted more than a day.
-  The player API also returned "Sign in to confirm you're not a bot" to the
-  ANDROID_VR client. Video playback still works.
-- **DigitalOcean droplet (`do-ams`).** yt-dlp got "Sign in to confirm you're not
-  a bot" on the first request: it's a datacenter IP. The droplet has yt-dlp
-  2026.12.12 at `/usr/local/bin/yt-dlp` and an empty `~/captions`; remove them
-  with `rm /usr/local/bin/yt-dlp; rmdir ~/captions`.
-- **Not tried with cookies, on purpose.** Don't pair the user's Google session
-  with automated traffic or a datacenter IP.
-- **Don't test from home until it clears.** Each attempt may reset the block. At
-  most, try CC in Chrome once a day.
-- **Possible cause still running:** nothing on this machine fetches YouTube (no
-  cron, timers or processes as of 2026-12-13). nzxt and pauls-mac-mini, both on
-  the tailnet, haven't been checked for scheduled YouTube jobs.
+Not yet checked:
 
-## Next step: capture real files from another network
+- **A live fetch with the json3 download** hasn't run against YouTube yet. Run
+  step 4 of Test_YT_Access.md on the T-Mobile line.
+- **Manual tracks in `json3`/`srv3`**: the parsers handle one-piece cues with
+  no word times, but only synthetic examples were tested. `MqC3tudPH6w` is a
+  manual-caption video to capture.
+- **Home IP:** blocked for captions since 2026-12-13. Check CC in Chrome at
+  most once a day.
 
-Follow [Test_YT_Access.md](Test_YT_Access.md). It tests access step by step
-on the T-Mobile Home Internet backup line or the phone hotspot, and saves
-`json3` and `srv3` files when access works.
+## Ideas for after that
 
-## After the files arrive
-
-1. Check whether word timing exists: `segs[].tOffsetMs` in `json3`,
-   `<s t="…">` in `srv3`. Manual tracks probably have none.
-2. Add `json3` (and `srv3` if useful) to `ParseTranscript`, tested against the
-   real files.
-3. If word timing exists, carry it in the parsed data and use real gaps for
-   paragraph breaks, keeping estimated pauses for tracks without it. Decide
-   whether the fetcher should stop stripping `fmt=srv3`.
+- Break paragraphs at long pauses between words inside a cue, not only at cue
+  boundaries. Auto-generated cues are only 5 to 7 words, so this is minor.
+- Raise the CLI's default `-timeout` (10 s), which is too short for slow
+  lines.
 
 ## Longer term: browserbuddy as the fetcher
 
