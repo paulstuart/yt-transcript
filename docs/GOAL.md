@@ -13,31 +13,35 @@ Many channels contain a wealth of information that one simply doesn't have the t
 
 Follow the Unix philosophy wherever possible: each unit of functionality should be simple, robust, and easy to reason about. Composing small, single-focused command-line tools into a data pipeline is how you build a powerful and maintainable workflow.
 
-Each part of the pipeline is planned here but will live in its own repo.
+Each part of the pipeline was planned to live in its own repo. Steps 1 and 2
+ended up together in this repo, as separate commands, because they share the
+fetcher and the database.
 
 ## Pipeline Overview
 
-This repo (`yt-transcript`) handles only step one: capturing the transcript from a single YouTube video. The full pipeline requires four additional tools, each in its own repo:
+This repo (`yt-transcript`) handles steps 1 and 2: fetching transcripts, for
+single videos and for whole channels. Steps 3 to 5 are planned as their own
+repos.
 
-| Step | Repo | Purpose |
-| --- | --- | --- |
-| 1 | `yt-transcript` (this repo) | Fetch transcript from a single video |
-| 2 | `yt-channel` | Vacuum all videos from a channel into the transcript store |
-| 3 | `yt-digest` | Summarize, keyword-index, and store transcripts in SQLite |
-| 4 | `yt-ui` | Browser UI for searching and browsing the digest |
-| 5 | `yt-agent` | Meta agent: personal assistant over the full knowledge base |
+| Step | Where | Purpose | Status |
+| --- | --- | --- | --- |
+| 1 | `yt-transcript` (this repo) | Fetch transcript from a single video | Working |
+| 2 | `yt-transcript` (this repo) | Vacuum all videos from a channel into the transcript store | Working |
+| 3 | `yt-digest` | Summarize, keyword-index, and store transcripts in SQLite | Planned |
+| 4 | `yt-ui` | Browser UI for searching and browsing the digest | Started: `viewer` here |
+| 5 | `yt-agent` | Meta agent: personal assistant over the full knowledge base | Planned |
 
 ## Sub-Projects
 
 ### 1. yt-transcript (this repo) — Status: Working
 
-Fetches a transcript from a single YouTube video by ID or URL. Outputs raw timed segments or a processed "smooshed" text block. Pure Go, no external dependencies.
+Fetches a transcript from a single YouTube video by ID or URL. Outputs raw timed segments or a processed "smooshed" text block, with per-word times for auto-generated tracks. Pure Go, no external dependencies for fetching.
 
-### 2. yt-channel — Channel Vacuum
+### 2. Channel Vacuum (this repo) — Status: Working
 
-Monitors all videos of one or more channels and ensures each transcript is captured into the transcript store. Tracks which videos have been seen and processed, handles pagination, and runs on a schedule or on demand.
+Records all videos of the channels of interest and captures each one's transcript into a SQLite store, a little at a time and without getting the network blocked. Built as the `channels`, `transcripts` and `chug` commands; `chug` runs unattended on its own daily schedule.
 
-See: [PLAN_channel_vacuum.md](PLAN_channel_vacuum.md)
+See: [Channel Tools](../README.md#channel-tools) in the README.
 
 ### 3. yt-digest — Transcript Digester
 
@@ -48,6 +52,8 @@ See: [PLAN_transcript_digester.md](PLAN_transcript_digester.md)
 ### 4. yt-ui — Digester UI
 
 A browser-based interface for the digester database. Supports full-text search, filtering by channel, topic, and date, and reading individual summaries or full transcripts.
+
+The `viewer` command in this repo is a first step: it browses and searches the transcripts, without summaries or topics.
 
 See: [PLAN_digester_ui.md](PLAN_digester_ui.md)
 

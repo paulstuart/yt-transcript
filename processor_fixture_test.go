@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// fixtures are segment lists rebuilt from real fetches. See docs/PLAN_smoosh.md.
+// fixtures are segment lists rebuilt from real fetches.
 var fixtures = []string{
 	"test_transcript.json",       // auto-generated, punctuated, overlapping cues
 	"more_advanced_testing.json", // manual, unpunctuated, "\n" and NBSP inside cues
