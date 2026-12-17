@@ -125,6 +125,7 @@ tolerates and no faster.
 | `chug`             | Runs until stopped: daily refresh plus a steady trickle of transcripts |
 | `scripts/daily.sh` | One refresh and one batch, for cron or launchd                         |
 | `viewer`           | Serves a local page for browsing and searching what's been collected   |
+| `smoosh`           | Re-smooshes one stored transcript, to try the paragraph settings       |
 
 Run any of them with `-h` for all flags.
 
@@ -370,26 +371,26 @@ network can fetch captions, using about 10 requests.
 package main
 
 import (
-	"errors"
-	"fmt"
-	"log"
+    "errors"
+    "fmt"
+    "log"
 
-	yttranscript "github.com/paulstuart/yt-transcript"
+    yttranscript "github.com/paulstuart/yt-transcript"
 )
 
 func main() {
-	client := yttranscript.NewClient(30) // timeout in seconds, for the whole fetch
+    client := yttranscript.NewClient(30) // timeout in seconds, for the whole fetch
 
-	result, err := client.FetchTranscript("dQw4w9WgXcQ",
-		&yttranscript.TranscriptConfig{Lang: "en"})
-	if errors.Is(err, yttranscript.ErrBlocked) {
-		log.Fatal("YouTube is blocking this network; stop for today: ", err)
-	}
-	if err != nil {
-		log.Fatal(err)
-	}
+    result, err := client.FetchTranscript("dQw4w9WgXcQ",
+        &yttranscript.TranscriptConfig{Lang: "en"})
+    if errors.Is(err, yttranscript.ErrBlocked) {
+        log.Fatal("YouTube is blocking this network; stop for today: ", err)
+    }
+    if err != nil {
+        log.Fatal(err)
+    }
 
-	fmt.Println(result.Smooshed.Text)
+    fmt.Println(result.Smooshed.Text)
 }
 ```
 
